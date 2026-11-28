@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ChopNow
 
-## Getting Started
+**Your cravings. Your Nigerian favourites. Delivered.**
 
-First, run the development server:
+ChopNow is a food ordering and delivery marketplace for Nigeria, starting in Lagos. Customers order from local restaurants, pay with Paystack or cash on delivery, and track each order as it moves along. Restaurants, riders and administrators each get their own dashboard.
+
+> **Status:** in development. Done: design system, database, login, and the full **admin dashboard**. All seeded restaurants are clearly labelled demo listings with sample prices; no reviews, ratings or orders are invented.
+
+## Tech stack
+
+| Layer    | Choice                                                                   |
+| -------- | ------------------------------------------------------------------------ |
+| App      | Next.js 16 (App Router, Cache Components), React 19, TypeScript          |
+| UI       | Tailwind CSS 4, shadcn/ui (Radix), Lucide icons, Fraunces + Inter        |
+| Database | PostgreSQL: Neon in production, a built-in local database in development |
+| ORM      | Drizzle (schema in `src/db/schema`, SQL migrations in `drizzle/`)        |
+| Login    | Better Auth: email + password, email verification, reset, roles, suspend |
+| Images   | Vercel Blob (local folder in development)                                |
+| Email    | Resend (printed to the terminal in development)                          |
+| Payments | Paystack (Phase 7)                                                       |
+| Tests    | Vitest (unit), Playwright (browser)                                      |
+| Hosting  | Vercel                                                                   |
+
+## Run it on your computer
+
+Requirements: Node.js 20.9+ (24 LTS recommended). No Docker, no database install.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local          # then set BETTER_AUTH_SECRET (command is in the file)
+npm run db:setup                    # creates the tables and demo restaurants
+npm run admin:create -- --email you@example.com --password "a-strong-password" --name "Your Name"
+npm run dev                         # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Log in at `/login`, then open **`/admin`**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm run dev` starts a small local database server (stored in `.data/`) together with the site. Verification and password-reset emails are printed in that terminal until you add a Resend key.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Admin dashboard (`/admin`)
 
-## Learn More
+| Section     | What you can do                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| Overview    | Live totals: order value, platform revenue, active orders, restaurants awaiting approval, open tickets         |
+| Orders      | Search and filter, view details, move status forward, cancel with a reason, assign a rider                     |
+| Restaurants | Add, edit (photos, hours, zone, prep time), approve, reject, suspend, feature, delete, manage team access      |
+| Menu items  | Every meal: edit, price, photo, options (protein, extras), mark unavailable, remove inappropriate listings     |
+| Categories  | Create, rename, reorder, hide the homepage food categories                                                     |
+| Customers   | Search accounts, suspend (signs them out everywhere), reactivate, grant or remove admin access                 |
+| Riders      | Register, approve, suspend; see active deliveries                                                              |
+| Payments    | Paystack transactions, totals, and recording refunds issued in Paystack                                        |
+| Promotions  | Discount codes: percentage or fixed, limits, dates, per restaurant or platform-wide                            |
+| Support     | Reply to customer tickets and set their status                                                                 |
+| Settings    | Commission, service fee, cash on delivery, pause all ordering, site announcement, cities, zones, delivery fees |
+| Audit log   | Every admin change: who, what and when                                                                         |
 
-To learn more about Next.js, take a look at the following resources:
+Security: every admin page and every admin action checks the admin role on the server. Non-admins get a "not found" page, and all changes are written to an append-only audit log.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Put it online (Vercel + Neon)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push this project to a GitHub repository.
+2. At **vercel.com**, click **Add New → Project** and import the repository.
+3. In the new project, open **Storage**:
+   - **Create Database → Neon** (free). Vercel adds `DATABASE_URL` for you.
+   - **Create → Blob** (free). Vercel adds `BLOB_READ_WRITE_TOKEN` for you.
+4. In **Settings → Environment Variables**, add:
+   - `BETTER_AUTH_SECRET`: a long random value (see `.env.example` for a command that makes one)
+   - `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL`: your site address, e.g. `https://chopnow.vercel.app`
+5. **Redeploy.** Every deploy creates or updates the database tables automatically.
+6. Load demo data and create your admin account against Neon: put the Neon `DATABASE_URL` in `.env.local`, then run `npm run db:seed` and `npm run admin:create -- --email … --password … --name …`. Clear `DATABASE_URL` again to go back to the local database.
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command                                 | What it does                                                                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                           | Local database + dev server                                                                                             |
+| `npm run build`                         | Production build (type-checks; runs migrations on Vercel)                                                               |
+| `npm run db:setup`                      | Create tables and seed demo data                                                                                        |
+| `npm run db:generate`                   | Create a new SQL migration after changing the schema                                                                    |
+| `npm run admin:create`                  | Create an admin, or promote an existing account                                                                         |
+| `npm test`                              | Unit tests                                                                                                              |
+| `npm run test:e2e`                      | Browser tests (needs an admin: `admin@chopnow.test` / `ChangeMe-2026`, or set `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD`) |
+| `npm run lint` · `typecheck` · `format` | Code quality                                                                                                            |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```text
+drizzle/            SQL migrations
+scripts/            local database launcher, migrate, seed, create-admin
+src/
+  app/              routes: (marketing) public site, (auth) login, admin/, api/auth
+  components/       ui/ (shadcn), layout/, shared/, brand/
+  db/               database client and schema
+  features/         admin/, auth/, orders/, cart/, location/, platform/
+  lib/              auth, data access layer (dal.ts), money (kobo), storage, email, validation
+tests/e2e/          Playwright tests
+```
+
+## Engineering conventions
+
+- **Money is integer kobo** everywhere (`src/lib/money.ts`). Format only for display.
+- **The server decides.** Prices, totals and permissions are always checked on the server, never trusted from the browser.
+- **Every admin action** goes through `adminAction()`: admin check, input validation, friendly errors, then an audit-log entry.
+- **Order status changes** follow one tested state machine (`src/features/orders/transitions.ts`).
+- **No invented data.** Ratings show "New" until real reviews exist, and seeded restaurants carry a "Demo restaurant" badge.
+
+## Windows notes
+
+- `npm test` runs through `scripts/vitest.mjs`, which works around terminals that report a lowercase drive letter (`c:\`).
+- If `npm run dev` says port 5433 is in use by something else, set `PGLITE_DIR` or stop the other program.

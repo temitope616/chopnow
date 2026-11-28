@@ -1,26 +1,172 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * ChopNow design tokens.
+ * Light theme only for the MVP. Shadcn's semantic names (primary, muted, accent…)
+ * are mapped onto the brand palette; brand-only colours get their own names.
+ *
+ *   forest  #1F4D3A  primary actions, navigation, active states
+ *   pepper  #E8692A  add-to-cart, prices, highlights (use sparingly)
+ *   cream   #FBF7F0  page background
+ *   sand    #F1EADF  section bands, muted surfaces
+ *   charcoal#1C1F1D  text
+ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+  --font-display: var(--font-fraunces);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-pepper: var(--pepper);
+  --color-pepper-foreground: var(--pepper-foreground);
+  --color-pepper-soft: var(--pepper-soft);
+  --color-pepper-strong: var(--pepper-strong);
+  --color-forest-soft: var(--forest-soft);
+  --color-sand: var(--sand);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --radius: 0.625rem;
+
+  --background: #fbf7f0;
+  --foreground: #1c1f1d;
+  --card: #fffdf9;
+  --card-foreground: #1c1f1d;
+  --popover: #fffdf9;
+  --popover-foreground: #1c1f1d;
+
+  --primary: #1f4d3a;
+  --primary-foreground: #fbf7f0;
+  --secondary: #f1eadf;
+  --secondary-foreground: #1c1f1d;
+  --muted: #f1eadf;
+  --muted-foreground: #66645c;
+  --accent: #efe7d9;
+  --accent-foreground: #1c1f1d;
+  --destructive: #b42318;
+
+  --border: #e6ddcf;
+  --input: #ddd3c3;
+  --ring: #1f4d3a;
+
+  --pepper: #e8692a;
+  --pepper-foreground: #ffffff;
+  --pepper-soft: #fdeee4;
+  --pepper-strong: #a84513; /* pepper text on light surfaces (AA contrast) */
+  --forest-soft: #e4eee8;
+  --sand: #f1eadf;
+  --success: #157f3d;
+  --success-soft: #e3f4e8;
+  --warning: #a15c07;
+  --warning-soft: #fdf1dc;
+  --danger-soft: #fdeceb;
+
+  --chart-1: #1f4d3a;
+  --chart-2: #e8692a;
+  --chart-3: #4f8a6f;
+  --chart-4: #c9a227;
+  --chart-5: #8a6f5a;
+
+  --sidebar: #f6f0e6;
+  --sidebar-foreground: #1c1f1d;
+  --sidebar-primary: #1f4d3a;
+  --sidebar-primary-foreground: #fbf7f0;
+  --sidebar-accent: #ebe2d3;
+  --sidebar-accent-foreground: #1c1f1d;
+  --sidebar-border: #e6ddcf;
+  --sidebar-ring: #1f4d3a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-tight text-balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--forest-soft);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Horizontal scrollers (category chips, meal rails) without a visible scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
