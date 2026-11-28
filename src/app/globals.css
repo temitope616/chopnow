@@ -110,7 +110,7 @@
   --warning-soft: #fdf1dc;
   --danger-soft: #fdeceb;
 
-  --chart-1: #1f4d3a;
+  --chart-1: #2e8a5f; /* validated: lightness band, chroma floor, contrast on card */
   --chart-2: #e8692a;
   --chart-3: #4f8a6f;
   --chart-4: #c9a227;

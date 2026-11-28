@@ -28,6 +28,7 @@ export function FoodItemForm({
   categories,
   values = {},
   submitLabel,
+  showFeatured = true,
 }: {
   action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
   restaurantId: string;
@@ -35,6 +36,8 @@ export function FoodItemForm({
   categories: Option[];
   values?: FoodItemFormValues;
   submitLabel: string;
+  /** Featuring is an admin decision; restaurant owners don't see it. */
+  showFeatured?: boolean;
 }) {
   return (
     <ActionForm action={action} className="grid gap-4 rounded-xl border bg-card p-5">
@@ -98,12 +101,14 @@ export function FoodItemForm({
           />
           <div className="grid gap-3">
             <CheckboxField name="isAvailable" label="Available to order" defaultChecked={values.isAvailable ?? true} />
-            <CheckboxField
-              name="isFeatured"
-              label="Featured meal"
-              defaultChecked={values.isFeatured}
-              hint="Shown in Popular meals on the homepage."
-            />
+            {showFeatured && (
+              <CheckboxField
+                name="isFeatured"
+                label="Featured meal"
+                defaultChecked={values.isFeatured}
+                hint="Shown in Popular meals on the homepage."
+              />
+            )}
           </div>
           <div className="flex justify-end">
             <SubmitButton pending={pending}>{submitLabel}</SubmitButton>

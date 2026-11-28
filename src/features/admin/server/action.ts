@@ -11,17 +11,32 @@ export type ActionResult =
 export class ActionError extends Error {}
 
 /**
- * Wraps every admin Server Action:
- *  1. re-checks that the caller is an admin (never trust the page that rendered the form),
+ * Builds a Server Action that:
+ *  1. runs `guard` first (an access check that redirects or 404s on failure:
+ *     never trust the page that rendered the form),
  *  2. validates the FormData with a Zod schema,
  *  3. turns expected failures into a result the form can display.
  */
+export function guardedAction<Ctx>(guard: () => Promise<Ctx>) {
+  return <S extends z.ZodType>(schema: S, handler: (input: z.output<S>, ctx: Ctx) => Promise<ActionResult | void>) =>
+    runGuarded(guard, schema, handler);
+}
+
+/** Every admin action: requires the admin role. */
 export function adminAction<S extends z.ZodType>(
   schema: S,
   handler: (input: z.output<S>, admin: SessionUser) => Promise<ActionResult | void>,
 ) {
+  return runGuarded(requireAdmin, schema, handler);
+}
+
+function runGuarded<Ctx, S extends z.ZodType>(
+  guard: () => Promise<Ctx>,
+  schema: S,
+  handler: (input: z.output<S>, ctx: Ctx) => Promise<ActionResult | void>,
+) {
   return async (_prev: ActionResult | null, formData: FormData): Promise<ActionResult> => {
-    const admin = await requireAdmin();
+    const admin = await guard();
     const parsed = schema.safeParse(formDataToObject(formData));
     if (!parsed.success) {
       return {

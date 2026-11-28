@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, schema } from "@/db";
@@ -16,7 +16,7 @@ import {
   zOptionalText,
   zText,
 } from "@/features/admin/server/action";
-import { slugify } from "@/lib/slug";
+import { uniqueFoodSlug } from "@/features/menu/server/slug";
 import { uploadImage } from "@/lib/storage";
 
 const { foodItems, foodItemOptions, menuSections, restaurants } = schema;
@@ -79,22 +79,6 @@ const itemFields = z.object({
   image: zImage,
 });
 
-async function uniqueSlug(restaurantId: string, name: string, exceptId?: string) {
-  const base = slugify(name) || "item";
-  let slug = base;
-  for (let i = 2; ; i++) {
-    const clash = await db.query.foodItems.findFirst({
-      where: and(
-        eq(foodItems.restaurantId, restaurantId),
-        eq(foodItems.slug, slug),
-        exceptId ? ne(foodItems.id, exceptId) : undefined,
-      ),
-    });
-    if (!clash) return slug;
-    slug = `${base}-${i}`;
-  }
-}
-
 function itemValues(input: z.output<typeof itemFields>) {
   return {
     name: input.name,
@@ -118,7 +102,7 @@ export const createFoodItem = adminAction(itemFields, async (input, admin) => {
     .values({
       ...itemValues(input),
       restaurantId: input.restaurantId,
-      slug: await uniqueSlug(input.restaurantId, input.name),
+      slug: await uniqueFoodSlug(input.restaurantId, input.name),
       imageUrl,
     })
     .returning();
@@ -141,7 +125,7 @@ export const updateFoodItem = adminAction(itemFields.extend({ id: zId }), async 
     .update(foodItems)
     .set({
       ...itemValues(input),
-      slug: before.name === input.name ? before.slug : await uniqueSlug(input.restaurantId, input.name, input.id),
+      slug: before.name === input.name ? before.slug : await uniqueFoodSlug(input.restaurantId, input.name, input.id),
       ...(imageUrl && { imageUrl }),
     })
     .where(eq(foodItems.id, input.id))

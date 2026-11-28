@@ -18,7 +18,9 @@
     "db:setup": "npm run db:migrate && npm run db:seed",
     "admin:create": "node scripts/local-db.mjs node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
     "prebuild": "node --env-file-if-exists=.env.local --import tsx scripts/db-migrate.ts --on-vercel",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "owner:create": "node scripts/local-db.mjs node --env-file-if-exists=.env.local --import tsx scripts/create-owner.ts",
+    "test:order": "node scripts/local-db.mjs node --env-file-if-exists=.env.local --import tsx scripts/create-test-order.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

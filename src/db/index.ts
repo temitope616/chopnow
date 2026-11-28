@@ -34,7 +34,7 @@ function createDb(): Database {
   // No connection is opened until the first query, so builds don't need a database.
   const pool = new pg.Pool({
     connectionString: url || "postgresql://postgres:postgres@127.0.0.1:5433/postgres",
-    max: 5,
+    max: isLocalDatabase ? 3 : 5,
   });
   // Same query-builder API; the cast unifies the driver-specific result types.
   return drizzlePg({ client: pool, schema }) as unknown as Database;

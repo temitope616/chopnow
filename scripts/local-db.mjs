@@ -62,7 +62,7 @@ const { PGLiteSocketServer } = await import("@electric-sql/pglite-socket");
 mkdirSync(DATA_DIR, { recursive: true });
 const db = new PGlite(DATA_DIR);
 await db.waitReady;
-const server = new PGLiteSocketServer({ db, port: PORT, host: "127.0.0.1", maxConnections: 10 });
+const server = new PGLiteSocketServer({ db, port: PORT, host: "127.0.0.1", maxConnections: 30 });
 await server.start();
 console.log(`[local-db] Local database ready on port ${PORT} (${DATA_DIR}).`);
 

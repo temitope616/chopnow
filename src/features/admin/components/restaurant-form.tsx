@@ -35,7 +35,49 @@ type Props = {
   submitLabel: string;
 };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** Seven rows of open/close times with a "Closed" box. Field names match parseOpeningHours(). */
+export function OpeningHoursFields({ hours }: { hours?: OpeningHours }) {
+  return (
+    <div className="grid gap-2">
+      {WEEKDAYS.map(([day, label]) => {
+        const h = hours?.[day];
+        return (
+          <div
+            key={day}
+            className="grid grid-cols-[6rem_1fr_1fr] items-center gap-2 sm:grid-cols-[8rem_9rem_9rem_auto]"
+          >
+            <span className="text-sm font-medium">{label}</span>
+            <input
+              type="time"
+              name={`hours_${day}_open`}
+              defaultValue={h?.open ?? "09:00"}
+              aria-label={`${label} opening time`}
+              className="h-10 rounded-md border border-input bg-card px-2 text-sm"
+            />
+            <input
+              type="time"
+              name={`hours_${day}_close`}
+              defaultValue={h?.close ?? "21:00"}
+              aria-label={`${label} closing time`}
+              className="h-10 rounded-md border border-input bg-card px-2 text-sm"
+            />
+            <label className="col-span-3 flex items-center gap-2 text-sm text-muted-foreground sm:col-span-1">
+              <input
+                type="checkbox"
+                name={`hours_${day}_closed`}
+                defaultChecked={hours ? !h : false}
+                className="size-4 accent-[var(--primary)]"
+              />
+              Closed
+            </label>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-4 rounded-xl border bg-card p-5">
       <legend className="px-1 text-sm font-semibold">{title}</legend>
@@ -45,7 +87,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function RestaurantForm({ action, zones, values = {}, submitLabel }: Props) {
-  const hours = values.openingHours ?? {};
   return (
     <ActionForm action={action} className="grid gap-6">
       {(pending) => (
@@ -150,42 +191,7 @@ export function RestaurantForm({ action, zones, values = {}, submitLabel }: Prop
           </Section>
 
           <Section title="Opening hours (Lagos time)">
-            <div className="grid gap-2">
-              {WEEKDAYS.map(([day, label]) => {
-                const h = hours[day];
-                return (
-                  <div
-                    key={day}
-                    className="grid grid-cols-[6rem_1fr_1fr] items-center gap-2 sm:grid-cols-[8rem_9rem_9rem_auto]"
-                  >
-                    <span className="text-sm font-medium">{label}</span>
-                    <input
-                      type="time"
-                      name={`hours_${day}_open`}
-                      defaultValue={h?.open ?? "09:00"}
-                      aria-label={`${label} opening time`}
-                      className="h-10 rounded-md border border-input bg-card px-2 text-sm"
-                    />
-                    <input
-                      type="time"
-                      name={`hours_${day}_close`}
-                      defaultValue={h?.close ?? "21:00"}
-                      aria-label={`${label} closing time`}
-                      className="h-10 rounded-md border border-input bg-card px-2 text-sm"
-                    />
-                    <label className="col-span-3 flex items-center gap-2 text-sm text-muted-foreground sm:col-span-1">
-                      <input
-                        type="checkbox"
-                        name={`hours_${day}_closed`}
-                        defaultChecked={values.openingHours ? !h : false}
-                        className="size-4 accent-[var(--primary)]"
-                      />
-                      Closed
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
+            <OpeningHoursFields hours={values.openingHours} />
           </Section>
 
           <div className="flex justify-end">

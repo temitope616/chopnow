@@ -18,6 +18,12 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/admin.json" },
     },
+    {
+      name: "vendor",
+      testMatch: /vendor\.spec\.ts/,
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/owner.json" },
+    },
     { name: "public-desktop", testMatch: /public\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "public-mobile", testMatch: /public\.spec\.ts/, use: { ...devices["Pixel 7"] } },
   ],

@@ -11,7 +11,8 @@ import { LocationSelector } from "@/features/location/components/location-select
 import { mainNav } from "@/config/site";
 import { NavLinks, StaticNavLinks } from "./nav-links";
 
-export function MobileNav() {
+/** `account` is server-rendered (login buttons or the signed-in user's links). */
+export function MobileNav({ account }: { account: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -37,24 +38,19 @@ export function MobileNav() {
           </SheetTitle>
           <SheetDescription className="sr-only">Main navigation</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+        {/* Close the sheet when any link inside it is followed. */}
+        <div
+          className="flex flex-1 flex-col gap-2 overflow-y-auto p-4"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) close();
+          }}
+        >
           <LocationSelector className="mb-2 w-full max-w-none" />
           <Suspense fallback={<StaticNavLinks items={mainNav} linkClassName={linkClassName} />}>
             <NavLinks items={mainNav} onNavigate={close} linkClassName={linkClassName} />
           </Suspense>
           <Separator className="my-3" />
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/login" onClick={close}>
-                Log in
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/signup" onClick={close}>
-                Sign up
-              </Link>
-            </Button>
-          </div>
+          {account}
           <Link
             href="/partner"
             onClick={close}
