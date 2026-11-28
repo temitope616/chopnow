@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // Category pages live on Explore with the category pre-selected.
+    return [{ source: "/categories/:slug", destination: "/explore?category=:slug", permanent: true }];
+  },
 };
 
 export default nextConfig;

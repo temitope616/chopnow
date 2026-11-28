@@ -4,7 +4,7 @@
 
 ChopNow is a food ordering and delivery marketplace for Nigeria, starting in Lagos. Customers order from local restaurants, pay with Paystack or cash on delivery, and track each order as it moves along. Restaurants, riders and administrators each get their own dashboard.
 
-> **Status:** in development. Done: design system, database, login, and the full **admin dashboard**. All seeded restaurants are clearly labelled demo listings with sample prices; no reviews, ratings or orders are invented.
+> **Status:** in development. Done: design system, database, login, the full **admin dashboard**, and the public marketplace (homepage, explore, restaurants, meal pages, cart). Next: checkout with Paystack. All seeded restaurants are clearly labelled demo listings with sample prices; no reviews, ratings or orders are invented.
 
 ## Tech stack
 

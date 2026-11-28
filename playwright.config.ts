@@ -18,6 +18,8 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/admin.json" },
     },
+    { name: "public-desktop", testMatch: /public\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "public-mobile", testMatch: /public\.spec\.ts/, use: { ...devices["Pixel 7"] } },
   ],
   // Reuses `npm run dev` if it's already running.
   webServer: process.env.E2E_BASE_URL

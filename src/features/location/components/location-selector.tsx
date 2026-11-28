@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { ChevronDown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,11 +22,12 @@ export function LocationSelector({ className }: { className?: string }) {
   const location = useLocationStore((s) => s.location);
   const setLocation = useLocationStore((s) => s.setLocation);
   const area = hydrated ? location?.area : undefined;
+  const router = useRouter();
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className={cn("max-w-[13rem] justify-start", className)}>
+        <Button type="button" variant="ghost" size="sm" className={cn("max-w-[13rem] justify-start", className)}>
           <MapPin className="text-pepper" />
           <span className="flex min-w-0 flex-col items-start leading-tight">
             <span className="text-[0.6875rem] font-normal text-muted-foreground">Deliver to</span>
@@ -39,7 +41,10 @@ export function LocationSelector({ className }: { className?: string }) {
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
           value={area ?? ""}
-          onValueChange={(value) => setLocation({ city: "Lagos", area: value })}
+          onValueChange={(value) => {
+            setLocation({ city: "Lagos", area: value });
+            router.refresh(); // re-render server parts so delivery fees match the new area
+          }}
         >
           {LAGOS_AREAS.map((name) => (
             <DropdownMenuRadioItem key={name} value={name}>

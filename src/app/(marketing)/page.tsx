@@ -1,36 +1,146 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
+import { Bike, CreditCard, Search, Utensils } from "lucide-react";
 import { Container } from "@/components/layout/container";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  CategoriesSection,
+  HeroPicks,
+  OffersSection,
+  PopularMeals,
+  PopularRestaurants,
+} from "@/features/catalog/components/home-sections";
+import { CardGridSkeleton, TileRowSkeleton } from "@/features/catalog/components/skeletons";
+import { LocationSelector } from "@/features/location/components/location-selector";
 
 export const instant = true;
 
-/**
- * The homepage is the hero copy for now. Phase 4 adds search, categories,
- * restaurants, meals and offers, all read from the database.
- */
+const steps = [
+  {
+    icon: Search,
+    title: "Discover food",
+    text: "Browse restaurants and meals around you, with prices and delivery fees up front.",
+  },
+  {
+    icon: Utensils,
+    title: "Place your order",
+    text: "Pick your options, add notes for the kitchen and choose where it's going.",
+  },
+  {
+    icon: CreditCard,
+    title: "Make payment",
+    text: "Pay securely online with Paystack, or with cash on delivery where available.",
+  },
+  {
+    icon: Bike,
+    title: "Receive your food",
+    text: "Follow each step, from the kitchen to your door, on your order page.",
+  },
+];
+
 export default function HomePage() {
   return (
-    <section className="border-b bg-sand/60">
-      <Container className="py-16 sm:py-24">
-        <p className="text-sm font-medium text-pepper-strong">Now delivering across Lagos</p>
-        <h1 className="mt-3 max-w-2xl text-4xl leading-[1.08] font-semibold sm:text-5xl">
-          Good food. Great taste. Delivered to your door.
-        </h1>
-        <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-          From steaming jollof rice to freshly prepared amala, discover the meals you love from restaurants around you.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" variant="pepper" asChild>
-            <Link href="/explore">
-              Explore food <ArrowRight data-icon="inline-end" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
+    <>
+      <section className="border-b bg-sand/60">
+        <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-20">
+          <div>
+            <p className="text-sm font-medium text-pepper-strong">Now delivering across Lagos</p>
+            <h1 className="mt-3 max-w-2xl text-4xl leading-[1.08] font-semibold sm:text-5xl">
+              Good food. Great taste. Delivered to your door.
+            </h1>
+            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
+              From steaming jollof rice to freshly prepared amala, discover the meals you love from restaurants around
+              you.
+            </p>
+            <form
+              action="/explore"
+              className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border bg-card p-2 shadow-sm sm:flex-row sm:items-center"
+            >
+              <LocationSelector className="h-11 max-w-none sm:w-52" />
+              <div className="relative flex-1">
+                <Search
+                  className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  name="q"
+                  placeholder="Search jollof, suya, amala…"
+                  aria-label="Search for food"
+                  className="border-0 bg-transparent pl-9 shadow-none focus-visible:ring-0"
+                />
+              </div>
+              <Button type="submit" variant="pepper" size="lg">
+                Explore food
+              </Button>
+            </form>
+          </div>
+          <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
+            <HeroPicks />
+          </Suspense>
+        </Container>
+      </section>
+
+      <Container className="space-y-14 py-12 sm:py-16">
+        <section>
+          <SectionHeading title="What are you craving?" className="mb-5" />
+          <Suspense fallback={<TileRowSkeleton />}>
+            <CategoriesSection />
+          </Suspense>
+        </section>
+
+        <Suspense fallback={<CardGridSkeleton />}>
+          <PopularRestaurants />
+        </Suspense>
+
+        <Suspense
+          fallback={
+            <CardGridSkeleton count={8} aspect="aspect-[4/3]" cols="grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
+          }
+        >
+          <PopularMeals />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <OffersSection />
+        </Suspense>
+
+        <section
+          aria-labelledby="how-heading"
+          className="rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10"
+        >
+          <h2 id="how-heading" className="text-2xl font-semibold sm:text-[1.75rem]">
+            How ChopNow works
+          </h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                <span className="flex size-11 items-center justify-center rounded-full bg-primary-foreground/10">
+                  <s.icon className="size-5 text-pepper" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-sans text-base font-semibold tracking-normal">
+                  {i + 1}. {s.title}
+                </h3>
+                <p className="mt-1 text-sm text-primary-foreground/75">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="text-xl font-semibold">Own a restaurant in Lagos?</h2>
+            <p className="mt-1 text-muted-foreground">
+              Reach new customers and manage orders from one simple dashboard.
+            </p>
+          </div>
+          <Button size="lg" asChild>
             <Link href="/partner">Partner with ChopNow</Link>
           </Button>
-        </div>
+        </section>
       </Container>
-    </section>
+    </>
   );
 }

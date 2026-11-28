@@ -380,3 +380,38 @@ export const restaurants: Restaurant[] = [
     ],
   },
 ];
+
+/** Highlighted on the homepage when first seeded. Admins change these any time. */
+export const featuredRestaurants = ["ata-rodo-kitchen", "ewedu-and-co", "ember-grill-house"];
+export const featuredItems = [
+  "Jollof Rice",
+  "Ofada Rice and Ayamase",
+  "Amala and Ewedu",
+  "Pounded Yam and Egusi",
+  "Beef Suya",
+  "Chicken Shawarma",
+  "Akara and Pap",
+  "Chapman",
+];
+
+/** Demo promo codes, labelled as such. They work at checkout and can be deleted in the admin dashboard. */
+export const demoPromos = [
+  {
+    code: "WELCOME10",
+    description: "10% off your first order, up to ₦1,500 (demo offer)",
+    discountType: "percentage" as const,
+    value: 1000, // basis points
+    maxDiscountKobo: naira(1500),
+    minOrderKobo: naira(3000),
+    perUserLimit: 1,
+  },
+  {
+    code: "STUDENT500",
+    description: "₦500 off student-friendly orders above ₦4,000 (demo offer)",
+    discountType: "fixed" as const,
+    value: naira(500),
+    maxDiscountKobo: null,
+    minOrderKobo: naira(4000),
+    perUserLimit: 3,
+  },
+];

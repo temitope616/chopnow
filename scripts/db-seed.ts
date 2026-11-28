@@ -54,6 +54,10 @@ async function main() {
     categoryIds[c.slug] = row.id;
   }
 
+  for (const promo of data.demoPromos) {
+    await db.insert(schema.promoCodes).values(promo).onConflictDoNothing();
+  }
+
   let created = 0;
   for (const r of data.restaurants) {
     const exists = await db.query.restaurants.findFirst({ where: eq(schema.restaurants.slug, r.slug) });
@@ -71,6 +75,7 @@ async function main() {
           street: r.street,
           status: "approved",
           isDemo: true,
+          isFeatured: data.featuredRestaurants.includes(r.slug),
           openingHours: r.hours,
           prepTimeMin: r.prepTimeMin,
           cuisineTags: r.cuisine,
@@ -94,6 +99,7 @@ async function main() {
               description: item.description,
               priceKobo: data.naira(item.price),
               portionLabel: item.portion,
+              isFeatured: data.featuredItems.includes(item.name),
               sortOrder: ii,
             })
             .returning();
