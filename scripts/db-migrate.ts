@@ -12,6 +12,18 @@ async function main() {
     console.log("Not a Vercel build: skipping database migrations.");
     process.exit(0);
   }
+  const hasUrl = Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL);
+  if (process.env.VERCEL && !hasUrl) {
+    console.error(
+      [
+        "",
+        "✖ No database is connected to this Vercel project.",
+        "  Fix: Vercel → your project → Storage → Create/Connect a Neon database (adds DATABASE_URL), then redeploy.",
+        "",
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
   const { db, isNeon } = await import("../src/db");
   console.log(`Applying migrations to the ${isNeon ? "Neon" : "local"} database…`);
   if (isNeon) {

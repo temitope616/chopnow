@@ -19,7 +19,8 @@ import * as schema from "./schema";
  */
 export type Database = NeonDatabase<typeof schema>;
 
-const url = process.env.DATABASE_URL;
+/** Vercel's Neon connection may name the variable differently depending on the prefix chosen. */
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
 export const isNeon = Boolean(url && /\.neon\.tech/.test(url));
 export const isLocalDatabase = !isNeon;
 
