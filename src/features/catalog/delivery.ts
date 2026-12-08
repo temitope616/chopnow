@@ -1,4 +1,5 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db, schema } from "@/db";
@@ -32,7 +33,12 @@ export type DeliveryQuote = { feeKobo: number; estimated: boolean };
  * any zone), in which case the fallback fee from Settings is shown.
  */
 export async function getDeliveryQuoter() {
-  const [{ zones, rateMap, fallback }, area] = await Promise.all([loadPricing(), getCustomerArea()]);
+  return quoterForArea(await getCustomerArea());
+}
+
+/** Same as getDeliveryQuoter, for an explicit area (e.g. the delivery address at checkout). */
+export async function quoterForArea(area: string | null) {
+  const { zones, rateMap, fallback } = await loadPricing();
   const customerZone = area
     ? zones.find((z) => z.areas.some((a) => a.toLowerCase() === area.toLowerCase()))
     : undefined;
@@ -45,3 +51,15 @@ export async function getDeliveryQuoter() {
     },
   };
 }
+
+/** Every area customers can pick, from the delivery zones of live cities (admin-editable). */
+export const getDeliveryAreas = cache(async () => {
+  const rows = await db
+    .select({ city: schema.cities.name, state: schema.cities.state, areas: schema.deliveryZones.areas })
+    .from(schema.deliveryZones)
+    .innerJoin(schema.cities, eq(schema.cities.id, schema.deliveryZones.cityId))
+    .where(eq(schema.cities.isActive, true));
+  const out: { city: string; state: string; area: string }[] = [];
+  for (const r of rows) for (const area of r.areas) out.push({ city: r.city, state: r.state, area });
+  return out.sort((a, b) => a.city.localeCompare(b.city) || a.area.localeCompare(b.area));
+});

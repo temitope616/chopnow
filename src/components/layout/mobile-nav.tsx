@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useLayoutEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -58,6 +59,10 @@ export function MobileNav({ account }: { account: React.ReactNode }) {
           >
             Own a restaurant? Partner with us
           </Link>
+          <div className="mt-auto flex items-center justify-between border-t px-2 pt-4">
+            <span className="text-sm text-muted-foreground">Appearance</span>
+            <ThemeToggle />
+          </div>
         </div>
       </SheetContent>
     </Sheet>

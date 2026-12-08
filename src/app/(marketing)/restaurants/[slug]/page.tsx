@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Bike, Clock, MapPin, MessageSquare, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { Container } from "@/components/layout/container";
+import { FavouriteButton } from "@/features/account/components/favourite-button";
+import { isFavourite } from "@/features/account/server/favourites";
 import { DemoBadge } from "@/components/shared/demo-badge";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Rating } from "@/components/shared/rating";
@@ -64,6 +66,7 @@ async function RestaurantContent({ params }: { params: PageProps<"/restaurants/[
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-3xl font-semibold">{r.name}</h1>
               {r.isDemo && <DemoBadge />}
+              <FavouriteButton restaurantId={r.id} initial={await isFavourite({ restaurantId: r.id })} label={r.name} />
             </div>
             <p className="mt-1 text-muted-foreground">{r.cuisineTags.join(" · ")}</p>
             {r.description && <p className="mt-3 max-w-2xl">{r.description}</p>}

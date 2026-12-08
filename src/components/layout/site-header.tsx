@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   AuthButtons,
   HeaderAccount,
@@ -36,6 +37,7 @@ export function SiteHeader() {
         </Suspense>
 
         <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <ThemeToggle className="hidden sm:inline-flex" />
           <CartButton />
           <Suspense fallback={<AuthButtons />}>
             <HeaderAccount />

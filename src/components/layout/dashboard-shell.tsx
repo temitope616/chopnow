@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LogoMark } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { DashboardMobileNav } from "./dashboard-mobile-nav";
 import { DashboardNav, StaticDashboardNav, type DashboardNavItem } from "./dashboard-nav";
 
@@ -40,7 +41,10 @@ export function DashboardShell({ title, nav, actions, children }: Props) {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur sm:px-6">
           <DashboardMobileNav title={`ChopNow ${title}`} items={nav} />
           <span className="font-display text-base font-semibold lg:hidden">{title}</span>
-          <div className="ml-auto flex items-center gap-2">{actions}</div>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            {actions}
+          </div>
         </header>
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>

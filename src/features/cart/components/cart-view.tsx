@@ -158,11 +158,17 @@ export function CartView() {
             Fix or remove the items marked above to continue.
           </p>
         )}
-        <Button className="mt-5 w-full" size="lg" variant="pepper" disabled>
-          Checkout opens soon
-        </Button>
+        {problems.length > 0 ? (
+          <Button className="mt-5 w-full" size="lg" variant="pepper" disabled>
+            Go to checkout
+          </Button>
+        ) : (
+          <Button className="mt-5 w-full" size="lg" variant="pepper" asChild>
+            <Link href="/checkout">Go to checkout</Link>
+          </Button>
+        )}
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Online payment and order tracking are being added next.
+          Pay with cash on delivery. Card payments coming soon.
         </p>
       </aside>
     </div>

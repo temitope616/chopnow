@@ -7,7 +7,7 @@ export function SiteFooter() {
   const socials = socialLinks.filter((s) => s.href);
 
   return (
-    <footer className="mt-auto bg-primary text-primary-foreground">
+    <footer className="mt-auto bg-primary text-primary-foreground dark:bg-sidebar dark:[--primary-foreground:var(--foreground)]">
       <Container className="grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-xs">
           <div className="flex items-center gap-2">

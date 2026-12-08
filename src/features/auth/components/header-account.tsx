@@ -38,6 +38,12 @@ export async function MobileAccount() {
   return (
     <div className="grid gap-1">
       <p className="px-2 text-sm text-muted-foreground">Signed in as {user.name}</p>
+      <Link href="/account/orders" className="block px-2 py-3 text-base font-medium">
+        My orders
+      </Link>
+      <Link href="/account/favourites" className="block px-2 py-3 text-base font-medium">
+        Favourites
+      </Link>
       {user.role === "admin" && (
         <Link href="/admin" className="block px-2 py-3 text-base font-medium">
           Admin dashboard

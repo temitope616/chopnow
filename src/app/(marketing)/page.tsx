@@ -15,6 +15,9 @@ import {
 } from "@/features/catalog/components/home-sections";
 import { CardGridSkeleton, TileRowSkeleton } from "@/features/catalog/components/skeletons";
 import { LocationSelector } from "@/features/location/components/location-selector";
+import { AsciiSteam } from "@/components/fx/ascii-steam";
+import { TiltCard } from "@/components/fx/tilt-card";
+import { VenomButton } from "@/components/fx/venom-button";
 
 export const instant = true;
 
@@ -76,10 +79,18 @@ export default function HomePage() {
                 Explore food
               </Button>
             </form>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <VenomButton href="/restaurants">Browse restaurants</VenomButton>
+              <Link href="/offers" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                See today&apos;s offers
+              </Link>
+            </div>
           </div>
-          <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
-            <HeroPicks />
-          </Suspense>
+          <TiltCard className="group rounded-2xl">
+            <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
+              <HeroPicks />
+            </Suspense>
+          </TiltCard>
         </Container>
       </section>
 
@@ -109,24 +120,27 @@ export default function HomePage() {
 
         <section
           aria-labelledby="how-heading"
-          className="rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10"
+          className="rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10 dark:border dark:border-border dark:bg-sidebar dark:[--primary-foreground:var(--foreground)]"
         >
           <h2 id="how-heading" className="text-2xl font-semibold sm:text-[1.75rem]">
             How ChopNow works
           </h2>
-          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="flex size-11 items-center justify-center rounded-full bg-primary-foreground/10">
-                  <s.icon className="size-5 text-pepper" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 font-sans text-base font-semibold tracking-normal">
-                  {i + 1}. {s.title}
-                </h3>
-                <p className="mt-1 text-sm text-primary-foreground/75">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+            <ol className="grid gap-8 sm:grid-cols-2">
+              {steps.map((s, i) => (
+                <li key={s.title}>
+                  <span className="flex size-11 items-center justify-center rounded-full bg-primary-foreground/10">
+                    <s.icon className="size-5 text-pepper" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 font-sans text-base font-semibold tracking-normal">
+                    {i + 1}. {s.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-primary-foreground/75">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+            <AsciiSteam className="hidden font-mono text-[11px] leading-[1.15] text-primary-foreground/80 select-none lg:block" />
+          </div>
         </section>
 
         <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center sm:p-8">

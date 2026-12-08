@@ -2,10 +2,13 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Dark mode is class-based (set by next-themes on <html>), defaulting to the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
- * ChopNow design tokens.
- * Light theme only for the MVP. Shadcn's semantic names (primary, muted, accent…)
- * are mapped onto the brand palette; brand-only colours get their own names.
+ * ChopNow design tokens, light and dark.
+ * Shadcn's semantic names (primary, muted, accent…) are mapped onto the brand
+ * palette; brand-only colours get their own names.
  *
  *   forest  #1F4D3A  primary actions, navigation, active states
  *   pepper  #E8692A  add-to-cart, prices, highlights (use sparingly)
@@ -126,6 +129,62 @@
   --sidebar-ring: #1f4d3a;
 }
 
+/*
+ * Dark theme: a warm charcoal-green night palette, not an inverted light theme.
+ * Greens and pepper are lifted so text and marks keep contrast on dark surfaces.
+ */
+.dark {
+  --background: #111412;
+  --foreground: #ece7de;
+  --card: #181c19;
+  --card-foreground: #ece7de;
+  --popover: #1c211d;
+  --popover-foreground: #ece7de;
+
+  --primary: #3f9a6c;
+  --primary-foreground: #08110c;
+  --secondary: #222823;
+  --secondary-foreground: #ece7de;
+  --muted: #222823;
+  --muted-foreground: #a6a297;
+  --accent: #262d27;
+  --accent-foreground: #ece7de;
+  --destructive: #f2675c;
+
+  --border: #2b322c;
+  --input: #343c35;
+  --ring: #5fb98a;
+
+  --pepper: #ee7a3d;
+  --pepper-foreground: #160a03;
+  --pepper-soft: #33200f;
+  --pepper-strong: #f6a06f;
+  --forest-soft: #18291f;
+  --sand: #1c211d;
+  --success: #5fc98a;
+  --success-soft: #142a1d;
+  --warning: #f0b45a;
+  --warning-soft: #2e2311;
+  --danger-soft: #34171a;
+
+  --chart-1: #4fb383;
+  --chart-2: #ee7a3d;
+  --chart-3: #7fb89a;
+  --chart-4: #d9b44a;
+  --chart-5: #b79a84;
+
+  --sidebar: #141815;
+  --sidebar-foreground: #ece7de;
+  --sidebar-primary: #3f9a6c;
+  --sidebar-primary-foreground: #08110c;
+  --sidebar-accent: #222823;
+  --sidebar-accent-foreground: #ece7de;
+  --sidebar-border: #2b322c;
+  --sidebar-ring: #5fb98a;
+
+  color-scheme: dark;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -158,6 +217,32 @@
     scrollbar-width: none;
   }
   .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Venom button (components/fx/venom-button.tsx) */
+.venom-goo {
+  filter: url(#venom-goo);
+}
+.venom-drip {
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2),
+    opacity 0.3s ease;
+}
+.venom:hover .venom-drip,
+.venom:focus-visible .venom-drip {
+  opacity: 1;
+  transform: translate(-50%, calc(-50% + var(--drop))) scale(0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venom-goo {
+    filter: none;
+  }
+  .venom-drip {
     display: none;
   }
 }

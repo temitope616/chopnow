@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getDeliveryQuoter } from "../delivery";
 import { openState } from "../hours";
 import { getActiveOffers, getCategories, listPublicRestaurants, searchFood } from "../queries";
+import { CategoryAccordion } from "./category-accordion";
 import { CategoryTiles } from "./category-tiles";
 import { FoodCard } from "./food-card";
 import { OfferCard } from "./offer-card";
@@ -57,7 +58,14 @@ export async function HeroPicks() {
 export async function CategoriesSection() {
   await connection();
   const categories = await getCategories();
-  return <CategoryTiles categories={categories} />;
+  return (
+    <>
+      <CategoryAccordion categories={categories} />
+      <div className="lg:hidden">
+        <CategoryTiles categories={categories} />
+      </div>
+    </>
+  );
 }
 
 export async function PopularRestaurants() {

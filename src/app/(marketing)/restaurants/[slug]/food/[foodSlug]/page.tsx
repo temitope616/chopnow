@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronLeft, Clock } from "lucide-react";
 import { Container } from "@/components/layout/container";
+import { FavouriteButton } from "@/features/account/components/favourite-button";
+import { isFavourite } from "@/features/account/server/favourites";
 import { DemoBadge } from "@/components/shared/demo-badge";
 import { Price } from "@/components/shared/price";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -65,7 +67,14 @@ async function FoodContent({ params }: { params: PageProps<"/restaurants/[slug]/
             {food.categoryName && <span className="text-sm text-muted-foreground">{food.categoryName}</span>}
             {food.restaurantIsDemo && <DemoBadge />}
           </div>
-          <h1 className="mt-1 text-3xl font-semibold">{food.name}</h1>
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-semibold">{food.name}</h1>
+            <FavouriteButton
+              foodItemId={food.id}
+              initial={await isFavourite({ foodItemId: food.id })}
+              label={food.name}
+            />
+          </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Price kobo={food.priceKobo} className="text-xl text-pepper-strong" />
             {food.portionLabel && <span className="text-sm text-muted-foreground">{food.portionLabel}</span>}

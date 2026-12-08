@@ -20,7 +20,7 @@ export default defineConfig({
     },
     {
       name: "vendor",
-      testMatch: /vendor\.spec\.ts/,
+      testMatch: /(vendor|checkout)\.spec\.ts/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/owner.json" },
     },

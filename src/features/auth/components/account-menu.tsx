@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Shield, Store } from "lucide-react";
+import { Heart, LayoutDashboard, LogOut, Shield, Store, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,13 +60,21 @@ export function AccountMenu({ name, email, isAdmin, isVendor }: Props) {
             </Link>
           </DropdownMenuItem>
         )}
-        {!isAdmin && !isVendor && (
-          <DropdownMenuItem asChild>
-            <Link href="/explore">
-              <LayoutDashboard /> Find food
-            </Link>
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem asChild>
+          <Link href="/account/orders">
+            <LayoutDashboard /> My orders
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account/favourites">
+            <Heart /> Favourites
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account/profile">
+            <UserRound /> Account
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut}>
           <LogOut /> Log out

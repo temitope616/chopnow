@@ -8,14 +8,17 @@ import { cn } from "@/lib/utils";
  * photo of a different dish.
  */
 const CATEGORY_LOOK: Record<string, { icon: LucideIcon; tone: string }> = {
-  "rice-and-pasta": { icon: UtensilsCrossed, tone: "bg-[#f6e3cf] text-[#a84513]" },
-  "swallow-and-soups": { icon: Soup, tone: "bg-[#e7eedf] text-[#3d5a2a]" },
-  "grills-and-bbq": { icon: Beef, tone: "bg-[#f3dccf] text-[#8a3a1c]" },
-  "fast-food": { icon: Pizza, tone: "bg-[#f8e7c9] text-[#8a5a10]" },
-  snacks: { icon: Cookie, tone: "bg-[#efe3d0] text-[#7a5a32]" },
-  breakfast: { icon: Coffee, tone: "bg-[#f1e6d6] text-[#6b4a2b]" },
-  drinks: { icon: CupSoda, tone: "bg-[#f4dde0] text-[#8f2f45]" },
-  "local-delicacies": { icon: Leaf, tone: "bg-[#e2ece4] text-[#1f4d3a]" },
+  "rice-and-pasta": {
+    icon: UtensilsCrossed,
+    tone: "bg-[#f6e3cf] text-[#a84513] dark:bg-[#2e2116] dark:text-[#f0a878]",
+  },
+  "swallow-and-soups": { icon: Soup, tone: "bg-[#e7eedf] text-[#3d5a2a] dark:bg-[#1e2a1a] dark:text-[#a9cf93]" },
+  "grills-and-bbq": { icon: Beef, tone: "bg-[#f3dccf] text-[#8a3a1c] dark:bg-[#2f1d16] dark:text-[#ef9f7d]" },
+  "fast-food": { icon: Pizza, tone: "bg-[#f8e7c9] text-[#8a5a10] dark:bg-[#2e2513] dark:text-[#e9c27a]" },
+  snacks: { icon: Cookie, tone: "bg-[#efe3d0] text-[#7a5a32] dark:bg-[#29221a] dark:text-[#d9b98f]" },
+  breakfast: { icon: Coffee, tone: "bg-[#f1e6d6] text-[#6b4a2b] dark:bg-[#282119] dark:text-[#d7b48f]" },
+  drinks: { icon: CupSoda, tone: "bg-[#f4dde0] text-[#8f2f45] dark:bg-[#2e1a1f] dark:text-[#ec9aae]" },
+  "local-delicacies": { icon: Leaf, tone: "bg-[#e2ece4] text-[#1f4d3a] dark:bg-[#17261d] dark:text-[#8fcfa9]" },
 };
 const DEFAULT_LOOK = { icon: UtensilsCrossed, tone: "bg-sand text-primary" };
 

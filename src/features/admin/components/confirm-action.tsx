@@ -96,7 +96,9 @@ export function ConfirmAction({
               run();
             }}
             disabled={pending || (reason?.required && text.trim().length < 3)}
-            className={destructive ? "bg-destructive text-white hover:bg-destructive/90" : undefined}
+            className={
+              destructive ? "bg-destructive text-white hover:bg-destructive/90 dark:text-[#1a0806]" : undefined
+            }
           >
             {pending && <Spinner />}
             {confirmLabel}

@@ -83,7 +83,7 @@ export function OverlayDemos() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep order</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90">
+            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90 dark:text-[#1a0806]">
               Cancel order
             </AlertDialogAction>
           </AlertDialogFooter>
