@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatNaira } from "@/lib/money";
+import { illustrativePhoto } from "@/config/food-photos";
+import { FoodImage } from "@/features/catalog/components/food-image";
 import { priceGuestCart, type PricedCart } from "../actions";
 import { MAX_QUANTITY } from "../pricing";
 import { useCartStore } from "../store";
@@ -70,9 +72,21 @@ export function CartView() {
           const stored = lines.find((s) => s.key === l.key);
           if (!stored) return null;
           return (
-            <article key={l.key} className="rounded-xl border bg-card p-4">
+            <article
+              key={l.key}
+              className="animate-in rounded-2xl border bg-card p-4 duration-300 fade-in slide-in-from-bottom-2"
+            >
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-xl">
+                  <FoodImage
+                    src={l.imageUrl ?? null}
+                    fallbackSrc={illustrativePhoto(l.name)}
+                    alt={l.name ?? "Meal"}
+                    sizes="64px"
+                    className="size-full"
+                  />
+                </span>
+                <div className="min-w-0 flex-1">
                   <h2 className="font-sans text-base font-semibold tracking-normal">
                     {l.slug ? (
                       <Link href={l.slug} className="hover:underline">

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { flyToCart } from "@/components/fx/fly-to-cart";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,6 +77,7 @@ export function AddToCart({ restaurantId, restaurantName, food, options, disable
   const line = { foodItemId: food.id, quantity, optionIds: selected, note: note.trim() || undefined };
 
   function done() {
+    flyToCart(document.querySelector("[data-food-photo]"));
     toast.success(`${food.name} added to your cart`, {
       action: { label: "View cart", onClick: () => router.push("/cart") },
     });

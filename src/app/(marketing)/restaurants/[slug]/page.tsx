@@ -12,6 +12,7 @@ import { Rating } from "@/components/shared/rating";
 import { StatusPill } from "@/components/shared/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FoodCard } from "@/features/catalog/components/food-card";
+import { illustrativeCover } from "@/config/food-photos";
 import { FoodImage } from "@/features/catalog/components/food-image";
 import { CardGridSkeleton } from "@/features/catalog/components/skeletons";
 import { getDeliveryQuoter } from "@/features/catalog/delivery";
@@ -58,9 +59,20 @@ async function RestaurantContent({ params }: { params: PageProps<"/restaurants/[
   return (
     <>
       <div className="relative">
-        <FoodImage src={r.coverUrl} alt={r.name} sizes="100vw" priority className="h-48 w-full sm:h-64" />
+        <FoodImage
+          src={r.coverUrl}
+          fallbackSrc={illustrativeCover(r.name, r.cuisineTags)}
+          alt={r.name}
+          sizes="100vw"
+          priority
+          className="h-56 w-full sm:h-80"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/10 to-black/20"
+        />
       </div>
-      <Container className="py-6">
+      <Container className="relative -mt-16 py-6 sm:-mt-20">
         <header className="flex flex-col gap-4 border-b pb-6 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

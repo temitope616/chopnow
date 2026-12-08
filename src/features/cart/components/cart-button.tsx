@@ -14,9 +14,12 @@ export function CartButton() {
   return (
     <Button variant="ghost" size="icon" asChild className="relative">
       <Link href="/cart" aria-label={shown ? `Cart, ${shown} item${shown === 1 ? "" : "s"}` : "Cart, empty"}>
-        <ShoppingBag className="size-5" />
+        <ShoppingBag className="size-5" data-cart-target />
         {shown > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-pepper px-1 text-[0.6875rem] font-semibold text-pepper-foreground tabular-nums">
+          <span
+            key={shown}
+            className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 animate-[badge-pop_.45s_ease-out] items-center justify-center rounded-full bg-pepper px-1 text-[0.6875rem] font-semibold text-pepper-foreground tabular-nums motion-reduce:animate-none"
+          >
             {shown > 99 ? "99+" : shown}
           </span>
         )}

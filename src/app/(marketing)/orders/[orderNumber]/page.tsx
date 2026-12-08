@@ -8,6 +8,7 @@ import { OrderStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CancelOrderButton, ReorderButton, ReviewForm } from "@/features/account/components/order-actions";
+import { PlacedCelebration } from "@/features/account/components/placed-celebration";
 import { OrderTracker } from "@/features/account/components/order-tracker";
 import { getCustomerOrder } from "@/features/account/server/orders";
 import { AutoRefresh } from "@/features/vendor/components/vendor-controls";
@@ -43,6 +44,9 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
   return (
     <>
       {live && <AutoRefresh seconds={15} />}
+      <Suspense fallback={null}>
+        <PlacedCelebration />
+      </Suspense>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-sm text-muted-foreground">{order.orderNumber}</p>

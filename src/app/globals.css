@@ -221,6 +221,24 @@
   }
 }
 
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Venom button (components/fx/venom-button.tsx) */
 .venom-goo {
   filter: url(#venom-goo);

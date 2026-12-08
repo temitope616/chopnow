@@ -112,7 +112,7 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
       if (res.ok) {
         clear();
         toast.success("Order placed!");
-        router.replace(`/orders/${res.orderNumber}`);
+        router.replace(`/orders/${res.orderNumber}?placed=1`);
       } else {
         res.problems.forEach((p) => toast.error(p));
       }

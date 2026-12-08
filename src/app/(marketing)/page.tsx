@@ -18,6 +18,8 @@ import { LocationSelector } from "@/features/location/components/location-select
 import { AsciiSteam } from "@/components/fx/ascii-steam";
 import { TiltCard } from "@/components/fx/tilt-card";
 import { VenomButton } from "@/components/fx/venom-button";
+import { DishMarquee } from "@/features/catalog/components/dish-marquee";
+import { HeroCollage, RevealHeadline } from "@/features/catalog/components/hero-collage";
 
 export const instant = true;
 
@@ -47,13 +49,25 @@ const steps = [
 export default function HomePage() {
   return (
     <>
-      <section className="border-b bg-sand/60">
-        <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-20">
+      <section className="relative overflow-hidden border-b bg-sand/60">
+        {/* soft animated gradient field */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-40 -right-40 size-[38rem] animate-[spin_40s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,var(--pepper-soft),transparent_40%,var(--forest-soft),transparent_80%)] opacity-80 blur-3xl motion-reduce:animate-none"
+        />
+        <Container className="relative grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:py-20">
           <div>
-            <p className="text-sm font-medium text-pepper-strong">Now delivering across Lagos</p>
-            <h1 className="mt-3 max-w-2xl text-4xl leading-[1.08] font-semibold sm:text-5xl">
-              Good food. Great taste. Delivered to your door.
-            </h1>
+            <p className="inline-flex items-center gap-2 rounded-full border bg-card/80 px-3 py-1 text-sm font-medium text-pepper-strong shadow-sm backdrop-blur">
+              <span
+                className="size-2 animate-pulse rounded-full bg-pepper motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              Now delivering across Lagos
+            </p>
+            <RevealHeadline
+              text="Good food. Great taste. Delivered to your door."
+              className="mt-4 max-w-2xl text-[2.6rem] leading-[1.08] font-semibold tracking-tight sm:text-6xl"
+            />
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
               From steaming jollof rice to freshly prepared amala, discover the meals you love from restaurants around
               you.
@@ -86,13 +100,18 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-          <TiltCard className="group rounded-2xl">
-            <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
-              <HeroPicks />
-            </Suspense>
-          </TiltCard>
+          <HeroCollage />
         </Container>
+        <DishMarquee />
       </section>
+
+      <Container className="relative z-10 -mt-6 sm:-mt-10">
+        <TiltCard className="group mx-auto max-w-3xl rounded-2xl">
+          <Suspense fallback={<Skeleton className="h-40 rounded-2xl" />}>
+            <HeroPicks />
+          </Suspense>
+        </TiltCard>
+      </Container>
 
       <Container className="space-y-14 py-12 sm:py-16">
         <section>

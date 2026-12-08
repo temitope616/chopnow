@@ -29,13 +29,29 @@ type Props = {
   className?: string;
   sizes: string;
   priority?: boolean;
+  /** Illustrative photo to use when the restaurant hasn't uploaded one (see config/food-photos). */
+  fallbackSrc?: string | null;
+  /** Adds a subtle zoom on hover/press when inside a `group` card. */
+  zoom?: boolean;
 };
 
-export function FoodImage({ src, alt, category, className, sizes, priority }: Props) {
-  if (src) {
+export function FoodImage({ src, alt, category, className, sizes, priority, fallbackSrc, zoom }: Props) {
+  const photo = src ?? fallbackSrc ?? null;
+  if (photo) {
     return (
       <div className={cn("relative overflow-hidden bg-muted", className)}>
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image
+          src={photo}
+          alt={src ? alt : `${alt} (illustrative photo)`}
+          fill
+          sizes={sizes}
+          priority={priority}
+          className={cn(
+            "object-cover",
+            zoom &&
+              "transition-transform duration-700 ease-out group-hover:scale-[1.06] group-active:scale-[1.03] motion-reduce:transition-none",
+          )}
+        />
       </div>
     );
   }

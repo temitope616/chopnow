@@ -10,6 +10,7 @@ import { DemoBadge } from "@/components/shared/demo-badge";
 import { Price } from "@/components/shared/price";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AddToCart } from "@/features/cart/components/add-to-cart";
+import { illustrativePhoto } from "@/config/food-photos";
 import { FoodImage } from "@/features/catalog/components/food-image";
 import { openState } from "@/features/catalog/hours";
 import { getFoodPage } from "@/features/catalog/queries";
@@ -54,14 +55,22 @@ async function FoodContent({ params }: { params: PageProps<"/restaurants/[slug]/
         <ChevronLeft className="size-4" aria-hidden="true" /> {food.restaurantName}
       </Link>
       <div className="grid gap-8 md:grid-cols-2 md:items-start">
-        <FoodImage
-          src={food.imageUrl}
-          alt={food.name}
-          category={food.categorySlug}
-          sizes="(max-width: 768px) 100vw, 50vw"
-          priority
-          className="aspect-[4/3] rounded-2xl md:sticky md:top-24"
-        />
+        <div data-food-photo className="relative md:sticky md:top-24">
+          <FoodImage
+            src={food.imageUrl}
+            fallbackSrc={illustrativePhoto(food.name)}
+            alt={food.name}
+            category={food.categorySlug}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            priority
+            className="aspect-[4/3] rounded-3xl shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)]"
+          />
+          {!food.imageUrl && illustrativePhoto(food.name) && (
+            <span className="absolute right-3 bottom-3 rounded-full bg-black/55 px-2.5 py-1 text-[0.6875rem] text-white backdrop-blur">
+              Illustrative photo
+            </span>
+          )}
+        </div>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {food.categoryName && <span className="text-sm text-muted-foreground">{food.categoryName}</span>}
