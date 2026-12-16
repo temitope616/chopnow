@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { RotateCcw, Star } from "lucide-react";
+import { CreditCard, RotateCcw, Star } from "lucide-react";
 import { toast } from "sonner";
-import { reorderLines, submitReview, cancelMyOrder } from "@/app/(marketing)/orders/actions";
+import { reorderLines, submitReview, cancelMyOrder, payOrderNow } from "@/app/(marketing)/orders/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -123,5 +123,28 @@ export function ReviewForm({ orderNumber, restaurantName }: { orderNumber: strin
         {pending && <Spinner />} Post review
       </Button>
     </form>
+  );
+}
+
+/** Sends the customer back to Paystack for an unpaid online order. */
+export function PayNowButton({ orderNumber }: { orderNumber: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      variant="pepper"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const fd = new FormData();
+          fd.set("orderNumber", orderNumber);
+          const res = await payOrderNow(null, fd);
+          if (!res.ok) return void toast.error(res.error);
+          if (res.redirectTo) window.location.href = res.redirectTo;
+        })
+      }
+    >
+      {pending ? <Spinner /> : <CreditCard data-icon="inline-start" />}
+      Pay now
+    </Button>
   );
 }

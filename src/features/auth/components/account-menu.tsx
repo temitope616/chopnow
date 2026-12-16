@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, LayoutDashboard, LogOut, Shield, Store, UserRound } from "lucide-react";
+import { Bike, Heart, LayoutDashboard, LogOut, Shield, Store, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 
-type Props = { name: string; email: string; isAdmin: boolean; isVendor: boolean };
+type Props = { name: string; email: string; isAdmin: boolean; isVendor: boolean; isRider?: boolean };
 
-export function AccountMenu({ name, email, isAdmin, isVendor }: Props) {
+export function AccountMenu({ name, email, isAdmin, isVendor, isRider }: Props) {
   const router = useRouter();
   const initials = name
     .split(" ")
@@ -57,6 +57,13 @@ export function AccountMenu({ name, email, isAdmin, isVendor }: Props) {
           <DropdownMenuItem asChild>
             <Link href="/vendor">
               <Store /> Restaurant dashboard
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {isRider && (
+          <DropdownMenuItem asChild>
+            <Link href="/rider">
+              <Bike /> Rider dashboard
             </Link>
           </DropdownMenuItem>
         )}

@@ -106,4 +106,15 @@ test.describe.serial("admin dashboard", () => {
     await expect(page.getByText(/Suspended ada@chopnow\.test/)).toBeVisible();
     await expect(page.getByText(/Reactivated ada@chopnow\.test/)).toBeVisible();
   });
+
+  test("reports and payouts pages load with real numbers", async ({ page }) => {
+    await page.goto("/admin/reports");
+    await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
+    await expect(page.getByText("Orders per day (last 14 days)")).toBeVisible();
+    await expect(page.getByText("Monthly revenue (delivered orders)")).toBeVisible();
+
+    await page.goto("/admin/payouts");
+    await expect(page.getByRole("heading", { name: "Payouts" })).toBeVisible();
+    await expect(page.getByText("Owed to restaurants")).toBeVisible();
+  });
 });

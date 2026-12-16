@@ -6,7 +6,9 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { ActionError, customerAction } from "@/features/account/server/action";
 import { transitionOrder, TransitionError } from "@/features/orders/server/transition";
+import { initializePayment, paystackEnabled } from "@/features/payments/paystack";
 import { requireUser } from "@/lib/dal";
+import { rateLimit } from "@/lib/rate-limit";
 
 const { orders, reviews, restaurants, foodItems, foodItemOptions } = schema;
 
@@ -112,3 +114,22 @@ export async function reorderLines(orderNumber: string) {
   }
   return { ok: true as const, restaurantId: order.restaurantId, lines, skipped };
 }
+
+/** Starts a fresh Paystack attempt for an unpaid online order. Amount comes from the saved order. */
+export const payOrderNow = customerAction(z.object({ orderNumber: z.string().max(40) }), async ({ orderNumber }, u) => {
+  if (!paystackEnabled()) throw new ActionError("Online payment isn't available right now.");
+  await rateLimit(`pay:${u.id}`, 6, 600);
+  const order = await ownOrder(u.id, orderNumber);
+  if (order.status !== "pending_payment" || order.isPaid) throw new ActionError("This order doesn't need payment.");
+  try {
+    const url = await initializePayment({
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      email: u.email,
+      amountKobo: order.totalKobo,
+    });
+    return { ok: true, message: "Taking you to Paystack…", redirectTo: url };
+  } catch {
+    throw new ActionError("We couldn't reach Paystack. Please try again in a moment.");
+  }
+});

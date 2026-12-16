@@ -1,10 +1,29 @@
 import type { NextConfig } from "next";
 
+const dev = process.env.NODE_ENV !== "production";
+
 /**
- * Baseline security headers. A full Content-Security-Policy is added in
- * Phase 12, once the Supabase and Paystack origins are known.
+ * Content-Security-Policy. Next.js streams inline scripts and styles, so those
+ * need 'unsafe-inline' (a nonce would make every page dynamic). Payments use
+ * Paystack's hosted page (a normal redirect), so no Paystack script loads here.
+ * vercel.live is the Vercel preview toolbar.
  */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""} https://vercel.live`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://vercel.live https://vercel.com",
+  "font-src 'self' data: https://vercel.live",
+  `connect-src 'self' https://vercel.live wss://ws-us3.pusher.com${dev ? " ws:" : ""}`,
+  "frame-src https://vercel.live",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },

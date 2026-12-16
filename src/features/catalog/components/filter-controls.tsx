@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchBox } from "@/features/search/search-box";
 import { cn } from "@/lib/utils";
 
 /* Plain GET-form controls: work without JavaScript and keep filters in the URL. */
@@ -18,19 +17,7 @@ export function SearchInput({
   defaultValue?: string;
   placeholder: string;
 }) {
-  return (
-    <div className="relative flex-1">
-      <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <Input
-        type="search"
-        name={name}
-        defaultValue={defaultValue}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        className="pl-9"
-      />
-    </div>
-  );
+  return <SearchBox name={name} defaultValue={defaultValue} placeholder={placeholder} />;
 }
 
 export function SelectControl({

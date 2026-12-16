@@ -7,11 +7,17 @@ import { Container } from "@/components/layout/container";
 import { OrderStatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CancelOrderButton, ReorderButton, ReviewForm } from "@/features/account/components/order-actions";
+import {
+  CancelOrderButton,
+  PayNowButton,
+  ReorderButton,
+  ReviewForm,
+} from "@/features/account/components/order-actions";
 import { PlacedCelebration } from "@/features/account/components/placed-celebration";
 import { OrderTracker } from "@/features/account/components/order-tracker";
 import { getCustomerOrder } from "@/features/account/server/orders";
 import { AutoRefresh } from "@/features/vendor/components/vendor-controls";
+import { PullToRefresh } from "@/components/fx/pull-to-refresh";
 import { requireUser } from "@/lib/dal";
 import { formatNaira } from "@/lib/money";
 
@@ -44,6 +50,7 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
   return (
     <>
       {live && <AutoRefresh seconds={15} />}
+      <PullToRefresh />
       <Suspense fallback={null}>
         <PlacedCelebration />
       </Suspense>
@@ -55,7 +62,9 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
               ? "Enjoy your meal!"
               : order.status === "cancelled"
                 ? "Order cancelled"
-                : "Thanks! Your order is in."}
+                : order.status === "pending_payment"
+                  ? "Almost there: payment needed"
+                  : "Thanks! Your order is in."}
           </h1>
           <p className="mt-1 text-muted-foreground">
             From{" "}
@@ -73,6 +82,20 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
 
       <div className="mt-8 grid gap-6 md:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
+          {order.status === "pending_payment" && (
+            <section className="rounded-xl border border-warning/40 bg-warning-soft p-5">
+              <h2 className="font-sans text-base font-semibold tracking-normal">
+                We haven&apos;t received your payment yet
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The restaurant starts cooking once Paystack confirms your payment. If you already paid, this page will
+                update by itself in a few seconds.
+              </p>
+              <div className="mt-4">
+                <PayNowButton orderNumber={order.orderNumber} />
+              </div>
+            </section>
+          )}
           {order.status === "cancelled" ? (
             <section className="rounded-xl border bg-card p-5">
               <p className="text-sm">
@@ -118,7 +141,9 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
 
           <div className="flex flex-wrap gap-2">
             <ReorderButton orderNumber={order.orderNumber} />
-            {order.status === "placed" && <CancelOrderButton orderNumber={order.orderNumber} />}
+            {(order.status === "placed" || order.status === "pending_payment") && (
+              <CancelOrderButton orderNumber={order.orderNumber} />
+            )}
             <Button variant="outline" asChild>
               <Link href="/account/orders">All my orders</Link>
             </Button>

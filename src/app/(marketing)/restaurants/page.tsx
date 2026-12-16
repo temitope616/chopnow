@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Store } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { EmptyState } from "@/components/shared/empty-state";
+import { FilterSheet } from "@/features/catalog/components/filter-sheet";
 import { FilterActions, NairaInput, SearchInput, SelectControl } from "@/features/catalog/components/filter-controls";
 import { RestaurantCard } from "@/features/catalog/components/restaurant-card";
 import { CardGridSkeleton } from "@/features/catalog/components/skeletons";
@@ -62,46 +63,54 @@ async function RestaurantResults({ searchParams }: { searchParams: PageProps<"/r
           Search
           <SearchInput defaultValue={q} placeholder="Restaurant, area or cuisine" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-          <SelectControl
-            name="cuisine"
-            label="Cuisine"
-            value={cuisine}
-            options={[{ value: "", label: "Any cuisine" }, ...cuisines.map((c) => ({ value: c, label: c }))]}
-          />
-          <NairaInput name="maxFee" label="Max delivery fee" value={maxFeeKobo} />
-          <SelectControl
-            name="maxTime"
-            label="Delivery time"
-            value={maxTime ? String(maxTime) : ""}
-            options={[
-              { value: "", label: "Any time" },
-              { value: "45", label: "Under 45 min" },
-              { value: "60", label: "Under 1 hour" },
-            ]}
-          />
-          <SelectControl
-            name="show"
-            label="Show"
-            value={show}
-            options={[
-              { value: "all", label: "Open and closed" },
-              { value: "open", label: "Open now only" },
-            ]}
-          />
-          <SelectControl
-            name="sort"
-            label="Sort by"
-            value={sort}
-            options={[
-              { value: "recommended", label: "Recommended" },
-              { value: "fastest", label: "Fastest" },
-              { value: "rating", label: "Top rated" },
-              { value: "fee", label: "Lowest delivery fee" },
-            ]}
-          />
-        </div>
-        <FilterActions resetHref="/restaurants" />
+        <FilterSheet
+          active={
+            [cuisine, maxFeeKobo, maxTime].filter(Boolean).length +
+            (show === "open" ? 1 : 0) +
+            (sort !== "recommended" ? 1 : 0)
+          }
+        >
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+            <SelectControl
+              name="cuisine"
+              label="Cuisine"
+              value={cuisine}
+              options={[{ value: "", label: "Any cuisine" }, ...cuisines.map((c) => ({ value: c, label: c }))]}
+            />
+            <NairaInput name="maxFee" label="Max delivery fee" value={maxFeeKobo} />
+            <SelectControl
+              name="maxTime"
+              label="Delivery time"
+              value={maxTime ? String(maxTime) : ""}
+              options={[
+                { value: "", label: "Any time" },
+                { value: "45", label: "Under 45 min" },
+                { value: "60", label: "Under 1 hour" },
+              ]}
+            />
+            <SelectControl
+              name="show"
+              label="Show"
+              value={show}
+              options={[
+                { value: "all", label: "Open and closed" },
+                { value: "open", label: "Open now only" },
+              ]}
+            />
+            <SelectControl
+              name="sort"
+              label="Sort by"
+              value={sort}
+              options={[
+                { value: "recommended", label: "Recommended" },
+                { value: "fastest", label: "Fastest" },
+                { value: "rating", label: "Top rated" },
+                { value: "fee", label: "Lowest delivery fee" },
+              ]}
+            />
+          </div>
+          <FilterActions resetHref="/restaurants" />
+        </FilterSheet>
       </form>
 
       {!quoter.area && (

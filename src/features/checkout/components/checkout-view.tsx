@@ -45,7 +45,15 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas: { city: string; area: string }[] }) {
+export function CheckoutView({
+  addresses,
+  areas,
+  paystackEnabled = false,
+}: {
+  addresses: Address[];
+  areas: { city: string; area: string }[];
+  paystackEnabled?: boolean;
+}) {
   const router = useRouter();
   const hydrated = useHydrated();
   const lines = useCartStore((s) => s.lines);
@@ -60,6 +68,7 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [loading, startQuote] = useTransition();
   const [placing, startPlace] = useTransition();
+  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paystack">("cash_on_delivery");
 
   // A newly saved address arrives via router.refresh(): select it.
   const [knownIds, setKnownIds] = useState(addresses.map((a) => a.id));
@@ -75,6 +84,7 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
     addressId,
     promoCode,
     notes,
+    paymentMethod,
   };
 
   useEffect(() => {
@@ -104,13 +114,18 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
   }
 
   const t = quote?.totals;
-  const canPlace = Boolean(quote?.ok && quote.codAllowed && addressId && !placing);
+  const canPlace = Boolean(quote?.ok && (paymentMethod === "paystack" || quote.codAllowed) && addressId && !placing);
 
   function place() {
     startPlace(async () => {
       const res = await placeOrderAction(payload);
       if (res.ok) {
         clear();
+        if (res.redirectUrl) {
+          toast.success("Taking you to Paystack to pay…");
+          window.location.href = res.redirectUrl;
+          return;
+        }
         toast.success("Order placed!");
         router.replace(`/orders/${res.orderNumber}?placed=1`);
       } else {
@@ -173,8 +188,19 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
 
         <Step n={2} title="Payment">
           <div className="grid gap-2">
-            <label className="flex items-center gap-3 rounded-lg border border-primary bg-forest-soft p-3 text-sm">
-              <input type="radio" checked readOnly className="size-4 accent-[var(--primary)]" />
+            <label
+              className={cn(
+                "flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors",
+                paymentMethod === "cash_on_delivery" ? "border-primary bg-forest-soft" : "hover:bg-muted/60",
+              )}
+            >
+              <input
+                type="radio"
+                name="payment"
+                checked={paymentMethod === "cash_on_delivery"}
+                onChange={() => setPaymentMethod("cash_on_delivery")}
+                className="size-4 accent-[var(--primary)]"
+              />
               <Banknote className="size-5 text-primary" aria-hidden="true" />
               <span>
                 <span className="block font-medium">Cash on delivery</span>
@@ -183,15 +209,37 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
                 </span>
               </span>
             </label>
-            <div
-              className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
-              aria-disabled="true"
-            >
-              <CreditCard className="size-5" aria-hidden="true" />
-              Card, transfer and USSD with Paystack: coming soon
-            </div>
+            {paystackEnabled ? (
+              <label
+                className={cn(
+                  "flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors",
+                  paymentMethod === "paystack" ? "border-primary bg-forest-soft" : "hover:bg-muted/60",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={paymentMethod === "paystack"}
+                  onChange={() => setPaymentMethod("paystack")}
+                  className="size-4 accent-[var(--primary)]"
+                />
+                <CreditCard className="size-5 text-primary" aria-hidden="true" />
+                <span>
+                  <span className="block font-medium">Card, bank transfer or USSD</span>
+                  <span className="block text-muted-foreground">Pay securely online with Paystack.</span>
+                </span>
+              </label>
+            ) : (
+              <div
+                className="flex items-center gap-3 rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+                aria-disabled="true"
+              >
+                <CreditCard className="size-5" aria-hidden="true" />
+                Card, transfer and USSD with Paystack: coming soon
+              </div>
+            )}
           </div>
-          {quote && !quote.codAllowed && t && (
+          {quote && !quote.codAllowed && paymentMethod === "cash_on_delivery" && t && (
             <p className="mt-3 rounded-lg bg-warning-soft p-3 text-sm text-warning">
               Cash on delivery is available for orders up to {formatNaira(quote.codLimitKobo)}.
             </p>
@@ -334,11 +382,13 @@ export function CheckoutView({ addresses, areas }: { addresses: Address[]; areas
             : placing
               ? "Placing your order…"
               : t
-                ? `Place order · ${formatNaira(t.totalKobo)}`
+                ? `${paymentMethod === "paystack" ? "Pay" : "Place order"} · ${formatNaira(t.totalKobo)}`
                 : "Place order"}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          You&apos;ll pay {t ? formatNaira(t.totalKobo) : ""} in cash when your food arrives.
+          {paymentMethod === "paystack"
+            ? "You'll be taken to Paystack to pay securely."
+            : `You'll pay ${t ? formatNaira(t.totalKobo) : ""} in cash when your food arrives.`}
         </p>
       </aside>
     </div>

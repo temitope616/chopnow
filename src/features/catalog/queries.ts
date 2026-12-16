@@ -288,3 +288,24 @@ export async function loadItemsForPricing(ids: string[]) {
   ]);
   return items.map((i) => ({ ...i, options: options.filter((o) => o.foodItemId === i.id) }));
 }
+
+/** Type-ahead suggestions: real meal and restaurant names that match what was typed. */
+export async function searchSuggestions(q: string) {
+  const term = `%${q.replace(/[%_\\]/g, "")}%`;
+  const [meals, places] = await Promise.all([
+    db
+      .selectDistinct({ name: foodItems.name })
+      .from(foodItems)
+      .innerJoin(restaurants, eq(restaurants.id, foodItems.restaurantId))
+      .innerJoin(cities, eq(cities.id, restaurants.cityId))
+      .where(and(publicItem, ilike(foodItems.name, term)))
+      .limit(5),
+    db
+      .select({ name: restaurants.name, slug: restaurants.slug })
+      .from(restaurants)
+      .innerJoin(cities, eq(cities.id, restaurants.cityId))
+      .where(and(publicRestaurant, ilike(restaurants.name, term)))
+      .limit(3),
+  ]);
+  return { meals: meals.map((m) => m.name), restaurants: places };
+}

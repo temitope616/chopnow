@@ -4,6 +4,7 @@ import { Container } from "@/components/layout/container";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listAddresses } from "@/features/account/server/addresses";
 import { getDeliveryAreas } from "@/features/catalog/delivery";
+import { paystackEnabled } from "@/features/payments/paystack";
 import { CheckoutView } from "@/features/checkout/components/checkout-view";
 import { requireUser } from "@/lib/dal";
 
@@ -23,5 +24,5 @@ export default function CheckoutPage() {
 async function CheckoutContent() {
   const user = await requireUser("/checkout");
   const [addresses, areas] = await Promise.all([listAddresses(user.id), getDeliveryAreas()]);
-  return <CheckoutView addresses={addresses} areas={areas} />;
+  return <CheckoutView addresses={addresses} areas={areas} paystackEnabled={paystackEnabled()} />;
 }

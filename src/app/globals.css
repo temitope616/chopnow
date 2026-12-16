@@ -273,3 +273,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Soft fade between pages ((marketing)/template.tsx). Opacity only, so fixed elements inside keep working. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: page-in 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+}

@@ -27,6 +27,17 @@ test.describe("public marketplace", () => {
     await page.screenshot({ path: shot("explore", info.project.name), fullPage: true });
   });
 
+  test("search suggests real meals while typing and remembers the search", async ({ page }) => {
+    await page.goto("/explore");
+    const box = page.getByRole("combobox", { name: "Meal or restaurant" });
+    await box.fill("suy");
+    await page.getByRole("option", { name: "Beef Suya" }).click();
+    await expect(page).toHaveURL(/q=Beef\+Suya/);
+    await expect(page.getByRole("link", { name: "Beef Suya" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Meal or restaurant" }).fill("");
+    await expect(page.getByRole("option", { name: "Beef Suya" })).toBeVisible(); // now a recent search
+  });
+
   test("choosing an area shows exact delivery fees", async ({ page }) => {
     await page.goto("/restaurants");
     await expect(page.getByText("Choose your area at the top")).toBeVisible();

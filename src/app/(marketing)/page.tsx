@@ -4,7 +4,6 @@ import { Bike, CreditCard, Search, Utensils } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   CategoriesSection,
@@ -19,6 +18,9 @@ import { AsciiSteam } from "@/components/fx/ascii-steam";
 import { TiltCard } from "@/components/fx/tilt-card";
 import { VenomButton } from "@/components/fx/venom-button";
 import { DishMarquee } from "@/features/catalog/components/dish-marquee";
+import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
+import { SearchBox } from "@/features/search/search-box";
+import { Magnetic } from "@/components/fx/magnetic";
 import { HeroCollage, RevealHeadline } from "@/features/catalog/components/hero-collage";
 
 export const instant = true;
@@ -77,24 +79,20 @@ export default function HomePage() {
               className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border bg-card p-2 shadow-sm sm:flex-row sm:items-center"
             >
               <LocationSelector className="h-11 max-w-none sm:w-52" />
-              <div className="relative flex-1">
-                <Search
-                  className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <Input
-                  name="q"
-                  placeholder="Search jollof, suya, amala…"
-                  aria-label="Search for food"
-                  className="border-0 bg-transparent pl-9 shadow-none focus-visible:ring-0"
-                />
-              </div>
-              <Button type="submit" variant="pepper" size="lg">
-                Explore food
-              </Button>
+              <SearchBox
+                placeholder="Search jollof, suya, amala…"
+                inputClassName="border-0 bg-transparent shadow-none focus-visible:ring-0"
+              />
+              <Magnetic>
+                <Button type="submit" variant="pepper" size="lg" className="w-full sm:w-auto">
+                  Explore food
+                </Button>
+              </Magnetic>
             </form>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <VenomButton href="/restaurants">Browse restaurants</VenomButton>
+              <Magnetic>
+                <VenomButton href="/restaurants">Browse restaurants</VenomButton>
+              </Magnetic>
               <Link href="/offers" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                 See today&apos;s offers
               </Link>
@@ -120,6 +118,8 @@ export default function HomePage() {
             <CategoriesSection />
           </Suspense>
         </section>
+
+        <RecentlyViewed />
 
         <Suspense fallback={<CardGridSkeleton />}>
           <PopularRestaurants />

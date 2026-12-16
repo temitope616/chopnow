@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { InfoPage } from "@/components/layout/info-page";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RestaurantApply } from "@/features/account/components/apply-section";
 import { ContactDetails } from "@/features/platform/contact";
 
 export const metadata: Metadata = { title: "Partner with ChopNow" };
@@ -27,8 +28,12 @@ export default function PartnerPage() {
         </li>
         <li>Earnings are paid out weekly by bank transfer.</li>
       </ul>
-      <h2>Get started</h2>
-      <p>Contact our partnerships team with your restaurant name, address and a phone number:</p>
+      <h2>Apply now</h2>
+      <p>Tell us about your restaurant. You can set up your menu straight away while we review your application.</p>
+      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+        <RestaurantApply />
+      </Suspense>
+      <h2>Questions?</h2>
       <Suspense fallback={<Skeleton className="h-14 w-64" />}>
         <ContactDetails fallback="Partnership contacts will be listed here soon." />
       </Suspense>

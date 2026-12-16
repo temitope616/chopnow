@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getRiderRecord } from "@/features/rider/server";
 import { getMemberships } from "@/features/vendor/server/access";
 import { getCurrentUser } from "@/lib/dal";
 import { AccountMenu } from "./account-menu";
@@ -34,7 +35,7 @@ export function MobileAuthButtons() {
 export async function MobileAccount() {
   const user = await getCurrentUser();
   if (!user) return <MobileAuthButtons />;
-  const memberships = await getMemberships(user.id);
+  const [memberships, rider] = await Promise.all([getMemberships(user.id), getRiderRecord(user.id)]);
   return (
     <div className="grid gap-1">
       <p className="px-2 text-sm text-muted-foreground">Signed in as {user.name}</p>
@@ -54,6 +55,11 @@ export async function MobileAccount() {
           Restaurant dashboard
         </Link>
       )}
+      {rider?.status === "approved" && (
+        <Link href="/rider" className="block px-2 py-3 text-base font-medium">
+          Rider dashboard
+        </Link>
+      )}
     </div>
   );
 }
@@ -62,13 +68,14 @@ export async function MobileAccount() {
 export async function HeaderAccount() {
   const user = await getCurrentUser();
   if (!user) return <AuthButtons />;
-  const memberships = await getMemberships(user.id);
+  const [memberships, rider] = await Promise.all([getMemberships(user.id), getRiderRecord(user.id)]);
   return (
     <AccountMenu
       name={user.name}
       email={user.email}
       isAdmin={user.role === "admin"}
       isVendor={memberships.length > 0}
+      isRider={rider?.status === "approved"}
     />
   );
 }

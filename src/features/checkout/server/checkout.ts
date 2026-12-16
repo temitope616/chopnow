@@ -7,6 +7,7 @@ import { openState } from "@/features/catalog/hours";
 import { loadItemsForPricing } from "@/features/catalog/queries";
 import { priceLine, subtotal, type CartLineInput, type LineResult } from "@/features/cart/pricing";
 import { formatNaira } from "@/lib/money";
+import { sendOrderPlacedEmails } from "@/features/orders/server/emails";
 import { computeTotals, evaluatePromo, makeOrderNumber, type OrderTotals } from "../totals";
 
 const { promoCodes, orders, orderItems, orderStatusHistory, notifications, restaurantMembers, platformSettings } =
@@ -145,13 +146,24 @@ export async function quoteCheckout(input: {
 }
 
 /** Places a cash-on-delivery order. Re-quotes everything; never trusts the browser's numbers. */
-export async function placeCodOrder(input: {
+export async function placeCodOrder(input: Omit<Parameters<typeof placeOrder>[0], "method">) {
+  return placeOrder({ ...input, method: "cash_on_delivery" });
+}
+
+/**
+ * Places an order. Cash on delivery goes straight to "placed"; Paystack orders
+ * start as "pending_payment" and only become "placed" after server-side
+ * verification (see features/payments).
+ */
+export async function placeOrder(input: {
+  method?: "cash_on_delivery" | "paystack";
   userId: string;
   lines: CartLineInput[];
   address: AddressSnapshot;
   promoCode?: string | null;
   notes?: string | null;
-}): Promise<{ ok: true; orderNumber: string } | { ok: false; problems: string[] }> {
+}): Promise<{ ok: true; orderNumber: string; orderId: string; totalKobo: number } | { ok: false; problems: string[] }> {
+  const method = input.method ?? "cash_on_delivery";
   const quote = await quoteCheckout({
     lines: input.lines,
     area: input.address.area,
@@ -159,7 +171,7 @@ export async function placeCodOrder(input: {
     userId: input.userId,
   });
   if (!quote.ok || !quote.totals || !quote.restaurant) return { ok: false, problems: quote.problems };
-  if (!quote.codAllowed) {
+  if (method === "cash_on_delivery" && !quote.codAllowed) {
     return {
       ok: false,
       problems: [`Cash on delivery is available for orders up to ${formatNaira(quote.codLimitKobo)}.`],
@@ -178,7 +190,7 @@ export async function placeCodOrder(input: {
   for (let attempt = 0; attempt < 3; attempt++) {
     const orderNumber = makeOrderNumber(now);
     try {
-      await db.transaction(async (tx) => {
+      const orderId = await db.transaction(async (tx) => {
         const [order] = await tx
           .insert(orders)
           .values({
@@ -186,13 +198,13 @@ export async function placeCodOrder(input: {
             customerId: input.userId,
             restaurantId: restaurant.id,
             address: input.address,
-            status: "placed",
-            paymentMethod: "cash_on_delivery",
+            status: method === "paystack" ? "pending_payment" : "placed",
+            paymentMethod: method,
             isPaid: false,
             ...t,
             promoCodeId: promoRow?.id ?? null,
             notes: input.notes?.trim() || null,
-            placedAt: now,
+            placedAt: method === "paystack" ? null : now,
           })
           .returning({ id: orders.id });
 
@@ -219,9 +231,12 @@ export async function placeCodOrder(input: {
               : [],
           ),
         );
-        await tx
-          .insert(orderStatusHistory)
-          .values({ orderId: order.id, fromStatus: null, toStatus: "placed", changedBy: input.userId });
+        await tx.insert(orderStatusHistory).values({
+          orderId: order.id,
+          fromStatus: null,
+          toStatus: method === "paystack" ? "pending_payment" : "placed",
+          changedBy: input.userId,
+        });
         if (promoRow) {
           // Guarded increment: fails the order if the last use was just taken.
           const used = await tx
@@ -240,6 +255,7 @@ export async function placeCodOrder(input: {
           .select({ userId: restaurantMembers.userId })
           .from(restaurantMembers)
           .where(eq(restaurantMembers.restaurantId, restaurant.id));
+        if (method === "paystack") return order.id; // notified once payment is verified
         await tx.insert(notifications).values([
           {
             userId: input.userId,
@@ -255,8 +271,10 @@ export async function placeCodOrder(input: {
             link: "/vendor/orders",
           })),
         ]);
+        return order.id;
       });
-      return { ok: true, orderNumber };
+      if (method === "cash_on_delivery") void sendOrderPlacedEmails(orderId);
+      return { ok: true, orderNumber, orderId, totalKobo: t.totalKobo };
     } catch (err) {
       if (err instanceof PromoExhausted)
         return { ok: false, problems: ["That promo code has just run out. Remove it to continue."] };

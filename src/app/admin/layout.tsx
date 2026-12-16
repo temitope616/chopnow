@@ -12,6 +12,8 @@ import {
   Tags,
   Users,
   UtensilsCrossed,
+  BarChart3,
+  Wallet,
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import type { DashboardNavItem } from "@/components/layout/dashboard-nav";
@@ -36,6 +38,8 @@ const nav: DashboardNavItem[] = [
   { label: "Customers", href: "/admin/customers", icon: <Users /> },
   { label: "Riders", href: "/admin/riders", icon: <Bike /> },
   { label: "Payments", href: "/admin/payments", icon: <CreditCard /> },
+  { label: "Payouts", href: "/admin/payouts", icon: <Wallet /> },
+  { label: "Reports", href: "/admin/reports", icon: <BarChart3 /> },
   { label: "Promotions", href: "/admin/promotions", icon: <BadgePercent /> },
   { label: "Support", href: "/admin/support", icon: <LifeBuoy /> },
   { label: "Settings", href: "/admin/settings", icon: <Settings /> },

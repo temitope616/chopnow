@@ -69,6 +69,18 @@ Security: every admin page and every admin action checks the admin role on the s
 5. **Redeploy.** Every deploy creates or updates the database tables automatically.
 6. Load demo data and create your admin account against Neon: put the Neon `DATABASE_URL` in `.env.local`, then run `npm run db:seed` and `npm run admin:create -- --email … --password … --name …`. Clear `DATABASE_URL` again to go back to the local database.
 
+## Optional services (switch on with environment variables)
+
+Everything works without these; add the keys in Vercel → Settings → Environment Variables, then redeploy.
+
+| Feature                                        | Variables                                                                      | Without it                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------ |
+| Card, transfer and USSD payments (Paystack)    | `PAYSTACK_SECRET_KEY`; webhook URL `https://<your-site>/api/webhooks/paystack` | Cash on delivery only                |
+| Emails (receipts, order updates, login emails) | `RESEND_API_KEY`, `EMAIL_FROM`                                                 | Emails are printed in the server log |
+| Shared rate limiting                           | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                           | Limits are kept per server instance  |
+
+Other areas: riders apply on `/ride` and use `/rider` once approved; restaurants apply on `/partner`; customers open support tickets under Account → Support; admins see `/admin/reports` and record bank transfers on `/admin/payouts`.
+
 ## Scripts
 
 | Command                                 | What it does                                                                                                            |

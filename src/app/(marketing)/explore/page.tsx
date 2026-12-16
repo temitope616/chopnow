@@ -4,6 +4,7 @@ import { SearchX } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CategoryTiles } from "@/features/catalog/components/category-tiles";
+import { FilterSheet } from "@/features/catalog/components/filter-sheet";
 import { FilterActions, NairaInput, SearchInput, SelectControl } from "@/features/catalog/components/filter-controls";
 import { FoodCard } from "@/features/catalog/components/food-card";
 import { CardGridSkeleton, TileRowSkeleton } from "@/features/catalog/components/skeletons";
@@ -60,23 +61,27 @@ async function ExploreResults({ searchParams }: { searchParams: PageProps<"/expl
           Search
           <SearchInput defaultValue={q} placeholder="Meal or restaurant" />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:flex">
-          <NairaInput name="min" label="Min price" value={minKobo} />
-          <NairaInput name="max" label="Max price" value={maxKobo} />
-          <SelectControl
-            name="sort"
-            label="Sort by"
-            value={sort}
-            className="col-span-2"
-            options={[
-              { value: "recommended", label: "Recommended" },
-              { value: "popular", label: "Most ordered" },
-              { value: "price_asc", label: "Price: low to high" },
-              { value: "price_desc", label: "Price: high to low" },
-            ]}
-          />
-        </div>
-        <FilterActions resetHref="/explore" />
+        <FilterSheet
+          active={[minKobo, maxKobo].filter((v) => v !== undefined).length + (sort !== "recommended" ? 1 : 0)}
+        >
+          <div className="grid grid-cols-2 gap-3 sm:flex">
+            <NairaInput name="min" label="Min price" value={minKobo} />
+            <NairaInput name="max" label="Max price" value={maxKobo} />
+            <SelectControl
+              name="sort"
+              label="Sort by"
+              value={sort}
+              className="col-span-2"
+              options={[
+                { value: "recommended", label: "Recommended" },
+                { value: "popular", label: "Most ordered" },
+                { value: "price_asc", label: "Price: low to high" },
+                { value: "price_desc", label: "Price: high to low" },
+              ]}
+            />
+          </div>
+          <FilterActions resetHref="/explore" />
+        </FilterSheet>
       </form>
 
       <p className="text-sm text-muted-foreground" aria-live="polite">

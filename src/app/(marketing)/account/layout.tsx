@@ -7,6 +7,7 @@ const tabs = [
   { href: "/account/addresses", label: "Addresses" },
   { href: "/account/notifications", label: "Notifications" },
   { href: "/account/profile", label: "Profile" },
+  { href: "/account/support", label: "Support" },
 ];
 
 export default function AccountLayout({ children }: LayoutProps<"/account">) {

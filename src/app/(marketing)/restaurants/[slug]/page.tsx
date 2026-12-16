@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FoodCard } from "@/features/catalog/components/food-card";
 import { illustrativeCover } from "@/config/food-photos";
 import { FoodImage } from "@/features/catalog/components/food-image";
+import { TrackRecentlyViewed } from "@/features/catalog/components/recently-viewed";
 import { CardGridSkeleton } from "@/features/catalog/components/skeletons";
 import { getDeliveryQuoter } from "@/features/catalog/delivery";
 import { openState, WEEK_ORDER, WEEKDAY_LABELS } from "@/features/catalog/hours";
@@ -58,6 +59,12 @@ async function RestaurantContent({ params }: { params: PageProps<"/restaurants/[
 
   return (
     <>
+      <TrackRecentlyViewed
+        slug={r.slug}
+        name={r.name}
+        area={r.area}
+        image={r.coverUrl ?? illustrativeCover(r.name, r.cuisineTags)}
+      />
       <div className="relative">
         <FoodImage
           src={r.coverUrl}

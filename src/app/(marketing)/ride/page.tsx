@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { InfoPage } from "@/components/layout/info-page";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ContactDetails } from "@/features/platform/contact";
+import { RiderApply } from "@/features/account/components/apply-section";
 
 export const metadata: Metadata = { title: "Ride with ChopNow" };
 export const instant = true;
@@ -17,16 +16,9 @@ export default function RidePage() {
         <li>A smartphone with data.</li>
         <li>A ChopNow account.</li>
       </ul>
-      <h2>How to join</h2>
-      <ul>
-        <li>
-          <Link href="/signup">Create a ChopNow account</Link>.
-        </li>
-        <li>Contact us with your name, the email you signed up with, your vehicle and your area.</li>
-        <li>Once approved, you&apos;ll see your deliveries in the rider dashboard.</li>
-      </ul>
-      <Suspense fallback={<Skeleton className="h-14 w-64" />}>
-        <ContactDetails fallback="Rider recruitment contacts will be listed here soon." />
+      <h2>Apply now</h2>
+      <Suspense fallback={<Skeleton className="h-48 rounded-2xl" />}>
+        <RiderApply />
       </Suspense>
     </InfoPage>
   );

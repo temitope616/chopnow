@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { OrderStatusValue } from "@/db/schema";
 import { canTransition, ORDER_STATUS_LABELS, type Actor } from "../transitions";
+import { sendOrderStatusEmail } from "./emails";
 
 const { orders, orderStatusHistory, deliveries, notifications } = schema;
 
@@ -68,5 +69,6 @@ export async function transitionOrder({ orderId, to, actor, actorUserId, reason,
       link: `/orders/${order.orderNumber}`,
     });
   });
+  void sendOrderStatusEmail(orderId, to, reason);
   return { order, from: order.status };
 }
