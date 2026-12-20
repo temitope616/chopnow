@@ -42,6 +42,8 @@ export const foodItems = pgTable(
     slug: text("slug").notNull(),
     description: text("description"),
     priceKobo: integer("price_kobo").notNull(),
+    /** Deal: the old price, shown crossed out. Must be higher than priceKobo. */
+    compareAtPriceKobo: integer("compare_at_price_kobo"),
     imageUrl: text("image_url"),
     portionLabel: text("portion_label"),
     isAvailable: boolean("is_available").notNull().default(true),

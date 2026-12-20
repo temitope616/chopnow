@@ -12,6 +12,7 @@ export type FoodItemFormValues = {
   name?: string;
   description?: string | null;
   priceKobo?: number;
+  compareAtPriceKobo?: number | null;
   menuSectionId?: string | null;
   foodCategoryId?: string | null;
   portionLabel?: string | null;
@@ -29,6 +30,7 @@ export function FoodItemForm({
   values = {},
   submitLabel,
   showFeatured = true,
+  showDeal = false,
 }: {
   action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
   restaurantId: string;
@@ -38,6 +40,8 @@ export function FoodItemForm({
   submitLabel: string;
   /** Featuring is an admin decision; restaurant owners don't see it. */
   showFeatured?: boolean;
+  /** Restaurant owners can run a deal: an old price shown crossed out. */
+  showDeal?: boolean;
 }) {
   return (
     <ActionForm action={action} className="grid gap-4 rounded-xl border bg-card p-5">
@@ -56,6 +60,16 @@ export function FoodItemForm({
               required
             />
           </div>
+          {showDeal && (
+            <TextField
+              name="wasPrice"
+              label="Deal: old price (₦, optional)"
+              inputMode="decimal"
+              defaultValue={values.compareAtPriceKobo ? String(koboToNaira(values.compareAtPriceKobo)) : ""}
+              placeholder="e.g. 5500"
+              hint="Fill this in to show a deal: customers see the old price crossed out next to your new price. Leave empty to end the deal."
+            />
+          )}
           <TextAreaField name="description" label="Description" defaultValue={values.description ?? ""} rows={3} />
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField

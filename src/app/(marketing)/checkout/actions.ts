@@ -24,6 +24,7 @@ const input = z.object({
   promoCode: z.string().trim().max(20).nullable(),
   notes: z.string().trim().max(300).nullable().optional(),
   paymentMethod: z.enum(["cash_on_delivery", "paystack"]).optional(),
+  usePoints: z.boolean().optional(),
 });
 
 /** Live order summary for the checkout page. Prices always come from the database. */
@@ -37,6 +38,7 @@ export async function getCheckoutQuote(raw: unknown): Promise<CheckoutQuote | nu
     area: address?.area ?? null,
     promoCode: parsed.data.promoCode,
     userId: user.id,
+    usePoints: parsed.data.usePoints,
   });
 }
 
@@ -71,6 +73,7 @@ export async function placeOrderAction(raw: unknown): Promise<PlaceResult> {
     },
     promoCode: parsed.data.promoCode,
     notes: parsed.data.notes,
+    usePoints: parsed.data.usePoints,
   });
   if (!res.ok || method === "cash_on_delivery") return res.ok ? { ok: true, orderNumber: res.orderNumber } : res;
 

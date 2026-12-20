@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarChart3, ClipboardList, LayoutDashboard, Settings, Store, UtensilsCrossed, Wallet } from "lucide-react";
+import {
+  BadgePercent,
+  BarChart3,
+  ClipboardList,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Store,
+  UtensilsCrossed,
+  Wallet,
+} from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import type { DashboardNavItem } from "@/components/layout/dashboard-nav";
 import { Logo } from "@/components/brand/logo";
@@ -8,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { AdminUserMenu } from "@/features/admin/components/admin-user-menu";
 import { OpenToggle, RestaurantSwitcher } from "@/features/vendor/components/vendor-controls";
 import { getVendorContext } from "@/features/vendor/server/access";
+import { canPostFood } from "@/features/vendor/server/kyc";
 
 export const metadata: Metadata = {
   title: { default: "Restaurant dashboard", template: "%s · ChopNow for restaurants" },
@@ -21,10 +32,12 @@ const nav: DashboardNavItem[] = [
   { label: "Overview", href: "/vendor", icon: <LayoutDashboard />, exact: true },
   { label: "Orders", href: "/vendor/orders", icon: <ClipboardList /> },
   { label: "Menu", href: "/vendor/menu", icon: <UtensilsCrossed /> },
+  { label: "Promotions", href: "/vendor/promotions", icon: <BadgePercent /> },
   { label: "Analytics", href: "/vendor/analytics", icon: <BarChart3 /> },
   { label: "Earnings", href: "/vendor/earnings", icon: <Wallet /> },
   { label: "Profile", href: "/vendor/profile", icon: <Store /> },
   { label: "Settings", href: "/vendor/settings", icon: <Settings /> },
+  { label: "Verification", href: "/vendor/verification", icon: <ShieldCheck /> },
 ];
 
 export default async function VendorLayout({ children }: LayoutProps<"/vendor">) {
@@ -67,6 +80,20 @@ export default async function VendorLayout({ children }: LayoutProps<"/vendor">)
         </>
       }
     >
+      {!canPostFood(ctx.restaurant) && (
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning-soft p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            {ctx.restaurant.kycStatus === "pending"
+              ? "Your verification is being reviewed. You can add meals as soon as ChopNow approves it."
+              : "Verify your identity (live selfie, WhatsApp number and ID) to start posting meals."}
+          </p>
+          {ctx.restaurant.kycStatus !== "pending" && (
+            <Button asChild size="sm">
+              <Link href="/vendor/verification">Verify now</Link>
+            </Button>
+          )}
+        </div>
+      )}
       {children}
     </DashboardShell>
   );

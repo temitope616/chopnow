@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTotals, evaluatePromo, makeOrderNumber, type PromoRule } from "./totals";
+import { computeTotals, evaluatePromo, makeOrderNumber, pointsEarned, pointsUsable, type PromoRule } from "./totals";
 
 const welcome: PromoRule = {
   code: "WELCOME10",
@@ -59,5 +59,29 @@ describe("computeTotals", () => {
 describe("makeOrderNumber", () => {
   it("uses the Lagos date and a readable suffix", () => {
     expect(makeOrderNumber(new Date("2026-12-03T23:30:00Z"), () => 0)).toBe("CN-261204-AAAA");
+  });
+});
+
+describe("loyalty points", () => {
+  it("earns 1 point per ₦100 of food", () => {
+    expect(pointsEarned(1_250_000)).toBe(125);
+    expect(pointsEarned(9_999)).toBe(0);
+  });
+
+  it("needs at least 100 points and caps use at 20% of the food", () => {
+    expect(pointsUsable(99, 1_000_000)).toBe(0);
+    expect(pointsUsable(5_000, 1_000_000)).toBe(2_000); // 20% of ₦10,000 = ₦2,000
+    expect(pointsUsable(150, 1_000_000)).toBe(150);
+    expect(pointsUsable(5_000, 1_000_000, 500_000)).toBe(1_000); // after a ₦5,000 promo
+  });
+
+  it("points are paid by ChopNow: restaurant earnings are unchanged", () => {
+    const base = { subtotalKobo: 1_000_000, deliveryFeeKobo: 150_000, serviceFeeKobo: 15_000, commissionRateBps: 1000 };
+    const plain = computeTotals(base);
+    const withPoints = computeTotals({ ...base, platformDiscountKobo: 50_000 });
+    expect(withPoints.totalKobo).toBe(plain.totalKobo - 50_000);
+    expect(withPoints.discountKobo).toBe(50_000);
+    expect(withPoints.restaurantEarningKobo).toBe(plain.restaurantEarningKobo);
+    expect(withPoints.commissionKobo).toBe(plain.commissionKobo);
   });
 });

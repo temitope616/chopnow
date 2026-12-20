@@ -7,6 +7,7 @@ import { db, schema } from "@/db";
 import { zBool, zId, zImage, zInt, zNairaToKobo, zOptionalText, zText } from "@/features/admin/server/action";
 import { uniqueFoodSlug } from "@/features/menu/server/slug";
 import { ActionError, vendorAction } from "@/features/vendor/server/action";
+import { assertCanPostFood } from "@/features/vendor/server/kyc";
 import { uploadImage } from "@/lib/storage";
 
 const { foodItems, foodItemOptions, menuSections } = schema;
@@ -39,6 +40,7 @@ async function ownSectionId(id: string | undefined, restaurantId: string) {
 export const createVendorSection = vendorAction(
   z.object({ name: zText(80).min(2, "Enter a section name") }),
   async ({ name }, ctx) => {
+    assertCanPostFood(ctx);
     const existing = await db
       .select({ id: menuSections.id })
       .from(menuSections)
@@ -61,6 +63,7 @@ const itemFields = z.object({
   name: zText(120).min(2, "Enter the meal name"),
   description: zOptionalText(500),
   price: zNairaToKobo.refine((k) => k > 0, "Price must be more than ₦0"),
+  wasPrice: zNairaToKobo.optional(),
   menuSectionId: zId.optional(),
   foodCategoryId: zId.optional(),
   portionLabel: zOptionalText(60),
@@ -70,10 +73,13 @@ const itemFields = z.object({
 });
 
 async function values(input: z.output<typeof itemFields>, restaurantId: string) {
+  if (input.wasPrice !== undefined && input.wasPrice <= input.price)
+    throw new ActionError("For a deal, the old price must be higher than the new price.");
   return {
     name: input.name,
     description: input.description ?? null,
     priceKobo: input.price,
+    compareAtPriceKobo: input.wasPrice ?? null,
     menuSectionId: await ownSectionId(input.menuSectionId, restaurantId),
     foodCategoryId: input.foodCategoryId ?? null,
     portionLabel: input.portionLabel ?? null,
@@ -83,6 +89,7 @@ async function values(input: z.output<typeof itemFields>, restaurantId: string) 
 }
 
 export const createVendorItem = vendorAction(itemFields, async (input, ctx) => {
+  assertCanPostFood(ctx);
   const imageUrl = input.image ? await uploadImage(input.image, "food") : null;
   const [row] = await db
     .insert(foodItems)
@@ -98,6 +105,7 @@ export const createVendorItem = vendorAction(itemFields, async (input, ctx) => {
 });
 
 export const updateVendorItem = vendorAction(itemFields.extend({ id: zId }), async (input, ctx) => {
+  assertCanPostFood(ctx);
   const before = await ownItem(input.id, ctx.restaurant.id);
   const imageUrl = input.image ? await uploadImage(input.image, "food") : undefined;
   await db
@@ -145,6 +153,7 @@ export const addVendorOption = vendorAction(
     maxSelect: zInt(1, 10),
   }),
   async (input, ctx) => {
+    assertCanPostFood(ctx);
     const item = await ownItem(input.foodItemId, ctx.restaurant.id);
     const existing = await db
       .select({ id: foodItemOptions.id })

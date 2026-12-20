@@ -68,6 +68,7 @@ export function CheckoutView({
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [loading, startQuote] = useTransition();
   const [placing, startPlace] = useTransition();
+  const [usePoints, setUsePoints] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paystack">("cash_on_delivery");
 
   // A newly saved address arrives via router.refresh(): select it.
@@ -85,13 +86,14 @@ export function CheckoutView({
     promoCode,
     notes,
     paymentMethod,
+    usePoints,
   };
 
   useEffect(() => {
     if (!hydrated || lines.length === 0) return;
     startQuote(async () => setQuote(await getCheckoutQuote({ ...payload, notes: null })));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-quote when these inputs change
-  }, [hydrated, lines, addressId, promoCode]);
+  }, [hydrated, lines, addressId, promoCode, usePoints]);
 
   useEffect(() => {
     if (quote?.promo && "error" in quote.promo) toast.error(quote.promo.error);
@@ -331,6 +333,33 @@ export function CheckoutView({
                   Remove
                 </button>
               </p>
+            )}
+
+            {quote.points.balance > 0 && (
+              <label
+                className={cn(
+                  "mt-4 flex items-start gap-3 rounded-lg border p-3 text-sm",
+                  quote.points.usable > 0 ? "cursor-pointer" : "opacity-70",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={usePoints && quote.points.usable > 0}
+                  disabled={quote.points.usable === 0}
+                  onChange={(e) => setUsePoints(e.target.checked)}
+                  className="mt-0.5 size-4 accent-[var(--primary)]"
+                />
+                <span>
+                  <span className="block font-medium">
+                    Use my ChopPoints ({quote.points.balance.toLocaleString("en-NG")} points)
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {quote.points.usable > 0
+                      ? `Save ${formatNaira(quote.points.usable * 100)} on this order.`
+                      : "You can use points once you have 100 or more."}
+                  </span>
+                </span>
+              </label>
             )}
 
             {t && (

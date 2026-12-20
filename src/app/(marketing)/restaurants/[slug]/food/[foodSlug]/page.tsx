@@ -85,7 +85,11 @@ async function FoodContent({ params }: { params: PageProps<"/restaurants/[slug]/
             />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <Price kobo={food.priceKobo} className="text-xl text-pepper-strong" />
+            <Price
+              kobo={food.priceKobo}
+              compareAtKobo={food.compareAtPriceKobo ?? undefined}
+              className="text-xl text-pepper-strong"
+            />
             {food.portionLabel && <span className="text-sm text-muted-foreground">{food.portionLabel}</span>}
             <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
               <Clock className="size-4" aria-hidden="true" /> Ready in about {food.restaurantPrepTime} min

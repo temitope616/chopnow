@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeCancelStaleUnpaidOrders } from "@/features/payments/cleanup";
 import Link from "next/link";
 import { and, desc, eq, ilike, type SQL } from "drizzle-orm";
 import { ClipboardList } from "lucide-react";
@@ -26,6 +28,7 @@ const { orders, restaurants, user } = schema;
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   await requireAdmin();
+  after(maybeCancelStaleUnpaidOrders);
   const sp = await searchParams;
   const q = str(sp.q);
   const status = str(sp.status);

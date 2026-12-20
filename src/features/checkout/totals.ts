@@ -53,9 +53,13 @@ export function computeTotals(input: {
   commissionRateBps: number;
   discountKobo?: number;
   discountPaidBy?: "platform" | "restaurant";
+  /** Extra discount ChopNow pays for (loyalty points). Never reduces the restaurant's earnings. */
+  platformDiscountKobo?: number;
 }): OrderTotals {
-  const discount = input.discountKobo ?? 0;
-  const commissionBase = input.discountPaidBy === "restaurant" ? input.subtotalKobo - discount : input.subtotalKobo;
+  const promoDiscount = input.discountKobo ?? 0;
+  const discount = promoDiscount + (input.platformDiscountKobo ?? 0);
+  const commissionBase =
+    input.discountPaidBy === "restaurant" ? input.subtotalKobo - promoDiscount : input.subtotalKobo;
   const commission = Math.round((commissionBase * input.commissionRateBps) / 10_000);
   return {
     subtotalKobo: input.subtotalKobo,
@@ -76,4 +80,21 @@ export function makeOrderNumber(now: Date, random: () => number = Math.random): 
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const tail = Array.from({ length: 4 }, () => alphabet[Math.floor(random() * alphabet.length)]).join("");
   return `CN-${ymd}-${tail}`;
+}
+
+/** Loyalty: 1 point per ₦100 of food on a delivered order; 1 point = ₦1 off. */
+export const POINT_VALUE_KOBO = 100;
+export const MIN_POINTS_TO_REDEEM = 100;
+/** Points can pay for at most this share of the food (after any promo). */
+export const MAX_POINTS_SHARE_BPS = 2000;
+
+export function pointsEarned(subtotalKobo: number): number {
+  return Math.floor(subtotalKobo / 10_000);
+}
+
+/** How many points this order may use, given the balance. */
+export function pointsUsable(balance: number, subtotalKobo: number, otherDiscountKobo = 0): number {
+  if (balance < MIN_POINTS_TO_REDEEM) return 0;
+  const capKobo = Math.floor((Math.max(0, subtotalKobo - otherDiscountKobo) * MAX_POINTS_SHARE_BPS) / 10_000);
+  return Math.max(0, Math.min(balance, Math.floor(capKobo / POINT_VALUE_KOBO)));
 }

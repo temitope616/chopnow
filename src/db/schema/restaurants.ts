@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   check,
   index,
   integer,
@@ -14,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { id, timestamps } from "./columns";
-import { memberRole, payoutStatus, restaurantStatus } from "./enums";
+import { kycStatus, memberRole, payoutStatus, restaurantStatus } from "./enums";
 import { cities, deliveryZones } from "./locations";
 
 /** Per-weekday opening hours, "HH:MM" 24h. A missing day means closed. */
@@ -53,6 +54,12 @@ export const restaurants = pgTable(
       .default(sql`'{}'::text[]`),
     ratingAvg: numeric("rating_avg", { precision: 2, scale: 1, mode: "number" }),
     ratingCount: integer("rating_count").notNull().default(0),
+    /** Owner identity check. Meals can only be added once this is "verified" (or the restaurant is a demo). */
+    kycStatus: kycStatus("kyc_status").notNull().default("unverified"),
+    /** Paystack Split: when set, Paystack pays the restaurant its share of card payments directly. */
+    paystackSubaccountCode: text("paystack_subaccount_code"),
+    settlementBankName: text("settlement_bank_name"),
+    settlementAccountLast4: text("settlement_account_last4"),
     ...timestamps,
   },
   (t) => [
@@ -97,3 +104,35 @@ export const restaurantPayouts = pgTable("restaurant_payouts", {
   paidBy: text("paid_by").references(() => user.id, { onDelete: "set null" }),
   ...timestamps,
 });
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * A restaurant owner's identity check. Photos are stored in the database (not
+ * public file storage) and are only served to admins.
+ */
+export const vendorVerifications = pgTable(
+  "vendor_verifications",
+  {
+    id: id(),
+    restaurantId: uuid("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    whatsapp: text("whatsapp").notNull(),
+    idType: text("id_type").notNull(),
+    idNumber: text("id_number").notNull(),
+    selfie: bytea("selfie").notNull(),
+    selfieType: text("selfie_type").notNull(),
+    idImage: bytea("id_image"),
+    idImageType: text("id_image_type"),
+    status: kycStatus("status").notNull().default("pending"),
+    reviewNote: text("review_note"),
+    reviewedBy: text("reviewed_by").references(() => user.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("vendor_verifications_restaurant_idx").on(t.restaurantId, t.createdAt)],
+);

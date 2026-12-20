@@ -13,6 +13,7 @@ import {
   Users,
   UtensilsCrossed,
   BarChart3,
+  ShieldCheck,
   Wallet,
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
@@ -33,6 +34,7 @@ const nav: DashboardNavItem[] = [
   { label: "Overview", href: "/admin", icon: <LayoutDashboard />, exact: true },
   { label: "Orders", href: "/admin/orders", icon: <ClipboardList /> },
   { label: "Restaurants", href: "/admin/restaurants", icon: <Store /> },
+  { label: "Verifications", href: "/admin/verifications", icon: <ShieldCheck /> },
   { label: "Menu items", href: "/admin/menu", icon: <UtensilsCrossed /> },
   { label: "Categories", href: "/admin/categories", icon: <Tags /> },
   { label: "Customers", href: "/admin/customers", icon: <Users /> },

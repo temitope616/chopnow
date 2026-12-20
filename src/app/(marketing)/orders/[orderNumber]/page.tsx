@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeCancelStaleUnpaidOrders } from "@/features/payments/cleanup";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,6 +46,7 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
   const user = await requireUser(`/orders/${orderNumber}`);
   const order = await getCustomerOrder(user.id, orderNumber.slice(0, 40));
   if (!order) notFound();
+  if (order.status === "pending_payment") after(maybeCancelStaleUnpaidOrders);
   const live = !["delivered", "cancelled"].includes(order.status);
   const a = order.address;
 
@@ -89,7 +92,7 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[orderNumbe
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 The restaurant starts cooking once Paystack confirms your payment. If you already paid, this page will
-                update by itself in a few seconds.
+                update by itself in a few seconds. Unpaid orders are cancelled automatically after 30 minutes.
               </p>
               <div className="mt-4">
                 <PayNowButton orderNumber={order.orderNumber} />

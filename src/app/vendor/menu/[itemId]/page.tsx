@@ -54,6 +54,7 @@ export default async function VendorEditItemPage({ params }: PageProps<"/vendor/
       )}
 
       <FoodItemForm
+        showDeal
         action={updateVendorItem}
         restaurantId={ctx.restaurant.id}
         sections={sections}

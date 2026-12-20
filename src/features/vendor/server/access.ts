@@ -19,6 +19,8 @@ export type VendorContext = {
     slug: string;
     status: (typeof restaurants.status.enumValues)[number];
     isOpen: boolean;
+    isDemo: boolean;
+    kycStatus: (typeof restaurants.kycStatus.enumValues)[number];
   };
   memberRole: "owner" | "staff";
   memberships: { id: string; name: string }[];
@@ -32,6 +34,8 @@ export const getMemberships = cache(async (userId: string) =>
       slug: restaurants.slug,
       status: restaurants.status,
       isOpen: restaurants.isOpen,
+      isDemo: restaurants.isDemo,
+      kycStatus: restaurants.kycStatus,
       memberRole: restaurantMembers.memberRole,
     })
     .from(restaurantMembers)

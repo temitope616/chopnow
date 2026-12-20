@@ -31,7 +31,15 @@ export function FoodCard({ food, showRestaurant = true }: { food: FoodCardData; 
         )}
         <span className="absolute bottom-2.5 left-2.5 rounded-full bg-background/95 px-2.5 py-1 text-sm font-semibold text-pepper-strong tabular-nums shadow-sm backdrop-blur">
           {food.isAvailable ? formatNaira(food.priceKobo) : "Sold out"}
+          {food.isAvailable && food.compareAtPriceKobo && food.compareAtPriceKobo > food.priceKobo && (
+            <s className="ml-1.5 text-xs font-normal text-muted-foreground">{formatNaira(food.compareAtPriceKobo)}</s>
+          )}
         </span>
+        {food.isAvailable && food.compareAtPriceKobo && food.compareAtPriceKobo > food.priceKobo && (
+          <span className="absolute top-2.5 right-2.5 rounded-full bg-pepper px-2 py-0.5 text-[0.6875rem] font-semibold text-white shadow-sm">
+            Deal −{Math.round(((food.compareAtPriceKobo - food.priceKobo) / food.compareAtPriceKobo) * 100)}%
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <h3 className="font-sans text-[0.9375rem] leading-snug font-semibold tracking-normal">

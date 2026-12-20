@@ -75,6 +75,10 @@ export const orders = pgTable(
     commissionRateBps: integer("commission_rate_bps").notNull(),
     commissionKobo: integer("commission_kobo").notNull(),
     restaurantEarningKobo: integer("restaurant_earning_kobo").notNull(),
+    /** Loyalty points spent on this order (1 point = ₦1, paid for by ChopNow). */
+    pointsRedeemed: integer("points_redeemed").notNull().default(0),
+    /** Paid through Paystack Split: the restaurant was paid by Paystack, so no manual payout. */
+    settledBySplit: boolean("settled_by_split").notNull().default(false),
     promoCodeId: uuid("promo_code_id").references(() => promoCodes.id, { onDelete: "set null" }),
     notes: text("notes"),
     cancelReason: text("cancel_reason"),
@@ -175,4 +179,21 @@ export const deliveries = pgTable(
     ...timestamps,
   },
   (t) => [unique("deliveries_order_unique").on(t.orderId), index("deliveries_rider_idx").on(t.riderId, t.status)],
+);
+
+/** Loyalty points: earned on delivered orders, spent at checkout. Balance = sum(points). */
+export const loyaltyLedger = pgTable(
+  "loyalty_ledger",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    points: integer("points").notNull(),
+    /** earned | redeemed | refunded */
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("loyalty_ledger_user_idx").on(t.userId), unique("loyalty_order_reason").on(t.orderId, t.reason)],
 );

@@ -44,6 +44,7 @@ export const recordPayout = adminAction(
           and(
             eq(orders.restaurantId, restaurantId),
             eq(orders.status, "delivered"),
+            eq(orders.settledBySplit, false),
             lte(orders.deliveredAt, periodEnd),
             last ? gt(orders.deliveredAt, last.periodEnd) : undefined,
           ),

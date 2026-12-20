@@ -8,10 +8,26 @@ import { loadItemsForPricing } from "@/features/catalog/queries";
 import { priceLine, subtotal, type CartLineInput, type LineResult } from "@/features/cart/pricing";
 import { formatNaira } from "@/lib/money";
 import { sendOrderPlacedEmails } from "@/features/orders/server/emails";
-import { computeTotals, evaluatePromo, makeOrderNumber, type OrderTotals } from "../totals";
+import { getPointsBalance, lockPointsSql } from "@/features/loyalty/server";
+import {
+  computeTotals,
+  evaluatePromo,
+  makeOrderNumber,
+  pointsUsable,
+  POINT_VALUE_KOBO,
+  type OrderTotals,
+} from "../totals";
 
-const { promoCodes, orders, orderItems, orderStatusHistory, notifications, restaurantMembers, platformSettings } =
-  schema;
+const {
+  promoCodes,
+  orders,
+  orderItems,
+  orderStatusHistory,
+  notifications,
+  restaurantMembers,
+  platformSettings,
+  loyaltyLedger,
+} = schema;
 
 export type CheckoutQuote = {
   ok: boolean;
@@ -23,6 +39,8 @@ export type CheckoutQuote = {
   promo: { code: string; discountKobo: number } | { code: string; error: string } | null;
   codAllowed: boolean;
   codLimitKobo: number;
+  /** Loyalty points: balance, how many this order may use, and how many are applied. */
+  points: { balance: number; usable: number; applied: number };
 };
 
 /**
@@ -35,6 +53,7 @@ export async function quoteCheckout(input: {
   area: string | null;
   promoCode?: string | null;
   userId: string;
+  usePoints?: boolean;
 }): Promise<CheckoutQuote> {
   const problems: string[] = [];
   const items = await loadItemsForPricing([...new Set(input.lines.map((l) => l.foodItemId))]);
@@ -53,6 +72,7 @@ export async function quoteCheckout(input: {
     promo: null,
     codAllowed: false,
     codLimitKobo: 0,
+    points: { balance: 0, usable: 0, applied: 0 },
   });
 
   if (input.lines.length === 0) {
@@ -121,6 +141,10 @@ export async function quoteCheckout(input: {
     }
   }
 
+  const balance = await getPointsBalance(input.userId);
+  const usable = pointsUsable(balance, sub, discountKobo);
+  const applied = input.usePoints ? usable : 0;
+
   const totals = computeTotals({
     subtotalKobo: sub,
     deliveryFeeKobo: delivery.feeKobo,
@@ -128,6 +152,7 @@ export async function quoteCheckout(input: {
     commissionRateBps: settings?.commissionRateBps ?? 1000,
     discountKobo,
     discountPaidBy,
+    platformDiscountKobo: applied * POINT_VALUE_KOBO,
   });
   const codLimit = settings?.codMaxOrderKobo ?? 0;
   const codAllowed = Boolean(settings?.codEnabled) && totals.totalKobo <= codLimit;
@@ -142,6 +167,7 @@ export async function quoteCheckout(input: {
     promo,
     codAllowed,
     codLimitKobo: codLimit,
+    points: { balance, usable, applied },
   };
 }
 
@@ -162,6 +188,7 @@ export async function placeOrder(input: {
   address: AddressSnapshot;
   promoCode?: string | null;
   notes?: string | null;
+  usePoints?: boolean;
 }): Promise<{ ok: true; orderNumber: string; orderId: string; totalKobo: number } | { ok: false; problems: string[] }> {
   const method = input.method ?? "cash_on_delivery";
   const quote = await quoteCheckout({
@@ -169,6 +196,7 @@ export async function placeOrder(input: {
     area: input.address.area,
     promoCode: input.promoCode,
     userId: input.userId,
+    usePoints: input.usePoints,
   });
   if (!quote.ok || !quote.totals || !quote.restaurant) return { ok: false, problems: quote.problems };
   if (method === "cash_on_delivery" && !quote.codAllowed) {
@@ -204,6 +232,7 @@ export async function placeOrder(input: {
             ...t,
             promoCodeId: promoRow?.id ?? null,
             notes: input.notes?.trim() || null,
+            pointsRedeemed: quote.points.applied,
             placedAt: method === "paystack" ? null : now,
           })
           .returning({ id: orders.id });
@@ -231,6 +260,18 @@ export async function placeOrder(input: {
               : [],
           ),
         );
+        if (quote.points.applied > 0) {
+          // Re-check the balance under a per-customer lock so points can't be spent twice.
+          await tx.execute(lockPointsSql(input.userId));
+          const [{ total }] = await tx
+            .select({ total: sql<number>`coalesce(sum(${loyaltyLedger.points}), 0)`.mapWith(Number) })
+            .from(loyaltyLedger)
+            .where(eq(loyaltyLedger.userId, input.userId));
+          if (total < quote.points.applied) throw new PointsChanged();
+          await tx
+            .insert(loyaltyLedger)
+            .values({ userId: input.userId, orderId: order.id, points: -quote.points.applied, reason: "redeemed" });
+        }
         await tx.insert(orderStatusHistory).values({
           orderId: order.id,
           fromStatus: null,
@@ -276,6 +317,8 @@ export async function placeOrder(input: {
       if (method === "cash_on_delivery") void sendOrderPlacedEmails(orderId);
       return { ok: true, orderNumber, orderId, totalKobo: t.totalKobo };
     } catch (err) {
+      if (err instanceof PointsChanged)
+        return { ok: false, problems: ["Your points balance just changed. Please review your order and try again."] };
       if (err instanceof PromoExhausted)
         return { ok: false, problems: ["That promo code has just run out. Remove it to continue."] };
       const code =
@@ -289,3 +332,4 @@ export async function placeOrder(input: {
 }
 
 class PromoExhausted extends Error {}
+class PointsChanged extends Error {}

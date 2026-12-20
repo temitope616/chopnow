@@ -13,6 +13,7 @@ export default async function VendorNewItemPage() {
     <div className="max-w-2xl">
       <DashboardPageHeader title="Add meal" description="You can add choices like protein or extras after saving." />
       <FoodItemForm
+        showDeal
         action={createVendorItem}
         restaurantId={ctx.restaurant.id}
         sections={sections}

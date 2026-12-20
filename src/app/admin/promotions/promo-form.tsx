@@ -1,12 +1,20 @@
 "use client";
 
 import { ActionForm } from "@/features/admin/components/action-form";
+import type { ActionResult } from "@/features/admin/server/action";
 import { CheckboxField, SelectField, SubmitButton, TextField } from "@/features/admin/components/form-fields";
 import { createPromo } from "./actions";
 
-export function PromoForm({ restaurants }: { restaurants: { value: string; label: string }[] }) {
+export function PromoForm({
+  restaurants,
+  action = createPromo,
+}: {
+  /** Omit to hide the restaurant picker (restaurant dashboard: codes are always for that restaurant). */
+  restaurants?: { value: string; label: string }[];
+  action?: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>;
+}) {
   return (
-    <ActionForm action={createPromo} resetOnSuccess className="grid gap-4">
+    <ActionForm action={action} resetOnSuccess className="grid gap-4">
       {(pending) => (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -42,12 +50,14 @@ export function PromoForm({ restaurants }: { restaurants: { value: string; label
           <div className="grid gap-4 sm:grid-cols-3">
             <TextField name="startsAt" label="Starts" type="date" />
             <TextField name="expiresAt" label="Expires" type="date" />
-            <SelectField
-              name="restaurantId"
-              label="Restaurant"
-              options={restaurants}
-              placeholder="All restaurants (ChopNow pays)"
-            />
+            {restaurants && (
+              <SelectField
+                name="restaurantId"
+                label="Restaurant"
+                options={restaurants}
+                placeholder="All restaurants (ChopNow pays)"
+              />
+            )}
           </div>
           <div className="flex items-center justify-between">
             <CheckboxField name="isActive" label="Active now" defaultChecked />

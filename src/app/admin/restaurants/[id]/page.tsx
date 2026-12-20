@@ -9,6 +9,8 @@ import { getRestaurant, getRestaurantMembers, getZoneOptions } from "@/features/
 import { requireAdmin } from "@/lib/dal";
 import { deleteRestaurant, setRestaurantStatus, updateRestaurant } from "../actions";
 import { MembersPanel } from "./members-panel";
+import { SplitPanel } from "./split-panel";
+import { listBanks, paystackEnabled } from "@/features/payments/paystack";
 
 export const metadata = { title: "Manage restaurant" };
 
@@ -22,6 +24,8 @@ export default async function ManageRestaurantPage({ params }: PageProps<"/admin
     getRestaurantMembers(id),
   ]);
   if (!restaurant) notFound();
+  const splitOn = paystackEnabled();
+  const banks = splitOn ? await listBanks().catch(() => []) : [];
 
   const statusButtons = (
     <div className="flex flex-wrap gap-2">
@@ -88,6 +92,30 @@ export default async function ManageRestaurantPage({ params }: PageProps<"/admin
       <RestaurantForm action={updateRestaurant} zones={zones} values={restaurant} submitLabel="Save changes" />
 
       <MembersPanel restaurantId={id} members={members} />
+
+      <p className="mt-8 text-sm">
+        Owner verification: <strong>{restaurant.isDemo ? "not needed (demo)" : restaurant.kycStatus}</strong>
+        {restaurant.kycStatus === "pending" && (
+          <>
+            {" "}
+            ·{" "}
+            <Link href="/admin/verifications" className="text-primary hover:underline">
+              Review it
+            </Link>
+          </>
+        )}
+      </p>
+
+      <SplitPanel
+        restaurantId={id}
+        enabled={splitOn}
+        connected={
+          restaurant.paystackSubaccountCode
+            ? { bank: restaurant.settlementBankName ?? "Bank account", last4: restaurant.settlementAccountLast4 ?? "" }
+            : null
+        }
+        banks={banks.map((b) => ({ value: b.code, label: b.name }))}
+      />
 
       <section className="mt-8 rounded-xl border border-destructive/30 bg-card p-5">
         <h2 className="font-sans text-base font-semibold tracking-normal">Delete restaurant</h2>

@@ -3,6 +3,7 @@ import { Container } from "@/components/layout/container";
 
 const tabs = [
   { href: "/account/orders", label: "My orders" },
+  { href: "/account/points", label: "ChopPoints" },
   { href: "/account/favourites", label: "Favourites" },
   { href: "/account/addresses", label: "Addresses" },
   { href: "/account/notifications", label: "Notifications" },

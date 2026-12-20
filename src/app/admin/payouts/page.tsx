@@ -34,6 +34,7 @@ export default async function PayoutsPage() {
         and(
           eq(orders.restaurantId, restaurants.id),
           eq(orders.status, "delivered"),
+          eq(orders.settledBySplit, false), // Paystack Split already paid these
           gt(orders.deliveredAt, lastPayout),
         ),
       )

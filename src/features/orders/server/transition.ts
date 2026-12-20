@@ -4,8 +4,9 @@ import { db, schema } from "@/db";
 import type { OrderStatusValue } from "@/db/schema";
 import { canTransition, ORDER_STATUS_LABELS, type Actor } from "../transitions";
 import { sendOrderStatusEmail } from "./emails";
+import { pointsEarned } from "@/features/checkout/totals";
 
-const { orders, orderStatusHistory, deliveries, notifications } = schema;
+const { orders, orderStatusHistory, deliveries, notifications, loyaltyLedger } = schema;
 
 export class TransitionError extends Error {}
 
@@ -13,7 +14,8 @@ type Input = {
   orderId: string;
   to: OrderStatusValue;
   actor: Actor;
-  actorUserId: string;
+  /** Null for automatic changes (e.g. unpaid orders cancelled by the system). */
+  actorUserId: string | null;
   reason?: string;
   /** For restaurant staff: the order must belong to this restaurant. */
   restaurantId?: string;
@@ -60,6 +62,18 @@ export async function transitionOrder({ orderId, to, actor, actorUserId, reason,
       .values({ orderId, fromStatus: order.status, toStatus: to, changedBy: actorUserId, reason });
     if (to === "delivered") {
       await tx.update(deliveries).set({ status: "delivered", deliveredAt: now }).where(eq(deliveries.orderId, orderId));
+      const earned = pointsEarned(order.subtotalKobo);
+      if (earned > 0)
+        await tx
+          .insert(loyaltyLedger)
+          .values({ userId: order.customerId, orderId, points: earned, reason: "earned" })
+          .onConflictDoNothing();
+    }
+    if (to === "cancelled" && order.pointsRedeemed > 0) {
+      await tx
+        .insert(loyaltyLedger)
+        .values({ userId: order.customerId, orderId, points: order.pointsRedeemed, reason: "refunded" })
+        .onConflictDoNothing();
     }
     await tx.insert(notifications).values({
       userId: order.customerId,

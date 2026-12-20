@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeCancelStaleUnpaidOrders } from "@/features/payments/cleanup";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ClipboardList } from "lucide-react";
@@ -23,6 +25,7 @@ export default function MyOrdersPage() {
 
 async function Orders() {
   const user = await requireUser("/account/orders");
+  after(maybeCancelStaleUnpaidOrders);
   const orders = await listCustomerOrders(user.id);
   if (orders.length === 0) {
     return (

@@ -91,6 +91,7 @@ const foodCard = {
   name: foodItems.name,
   description: foodItems.description,
   priceKobo: foodItems.priceKobo,
+  compareAtPriceKobo: foodItems.compareAtPriceKobo,
   imageUrl: foodItems.imageUrl,
   isAvailable: foodItems.isAvailable,
   isFeatured: foodItems.isFeatured,

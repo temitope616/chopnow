@@ -89,15 +89,13 @@ export const applyRider = customerAction(
       );
     const lagos = await db.query.cities.findFirst();
     await db.transaction(async (tx) => {
-      await tx
-        .insert(deliveryRiders)
-        .values({
-          userId: u.id,
-          vehicleType: input.vehicleType,
-          plateNumber: input.plateNumber || null,
-          status: "pending_review",
-          cityId: lagos?.id,
-        });
+      await tx.insert(deliveryRiders).values({
+        userId: u.id,
+        vehicleType: input.vehicleType,
+        plateNumber: input.plateNumber || null,
+        status: "pending_review",
+        cityId: lagos?.id,
+      });
       await tx.update(user).set({ phone: input.phone }).where(eq(user.id, u.id));
     });
     await notifyAdmins(`New rider application: ${u.name}`, "/admin/riders");

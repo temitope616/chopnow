@@ -5,6 +5,8 @@ export const APP_ROLES = ["customer", "admin"] as const;
 export type AppRole = (typeof APP_ROLES)[number];
 
 export const restaurantStatus = pgEnum("restaurant_status", ["pending_review", "approved", "rejected", "suspended"]);
+/** Vendor identity checks (selfie, WhatsApp, ID). Demo restaurants skip it. */
+export const kycStatus = pgEnum("kyc_status", ["unverified", "pending", "verified", "rejected"]);
 export const memberRole = pgEnum("member_role", ["owner", "staff"]);
 
 export const orderStatus = pgEnum("order_status", [
